@@ -31,7 +31,7 @@ Fill `.env`:
 
 | Variable | Value |
 |---|---|
-| `IMAGE` / `TAG` | Image to run; `make deploy` sets `TAG` to the commit it deploys |
+| `IMAGE` / `TAG` | Image to run; `make deploy` sets `TAG` to the release tag on HEAD (else the short commit) |
 | `PROXY_NETWORK` | External Docker network of the reverse proxy (`web` on duprat.cloud) |
 | `PG_PASS` | `openssl rand -base64 36 \| tr -d '\n'` |
 | `AUTHENTIK_SECRET_KEY` | `openssl rand -base64 60 \| tr -d '\n'` |
@@ -116,7 +116,7 @@ Removing access to an app = removing the user from its group. **Deactivate** blo
 
 ## Adding a new app
 
-In `blueprints/mossyleaf-apps.yaml`, copy the MossyDew block (group, provider, application, binding) and change the slug, name, redirect URIs and the `!Env` secret name. The app then signs in through whichever context domain it points at (its issuer follows the host). Add the secret to the server `.env` and to `.env.dist`, push to `main`, then `make deploy` once CI has published the image. The app gets its discovery document at `https://accounts.mossyleaf.studio/application/o/<slug>/.well-known/openid-configuration`.
+In `blueprints/mossyleaf-apps.yaml`, copy the MossyDew block (group, provider, application, binding) and change the slug, name, redirect URIs and the `!Env` secret name. The app then signs in through whichever context domain it points at (its issuer follows the host). Add the secret to the server `.env` and to `.env.dist`, merge a pull request into `main`, `make release`, then `make deploy` once the tag's CI has published the image. The app gets its discovery document at `https://accounts.mossyleaf.studio/application/o/<slug>/.well-known/openid-configuration`.
 
 ## Backup / restore
 
@@ -138,15 +138,15 @@ docker compose up -d
 
 ## Update / rollback
 
-Every push to `main` runs `make check` on a fresh stack built from the image and, only if it passes, publishes `docker.io/injust/mossyleaf-accounts:<short sha>` and `:latest` (GitHub Actions, [`.github/workflows/ci.yml`](../.github/workflows/ci.yml)). Then, from a dev machine on that commit:
+`main` only takes pull requests (a ruleset refuses direct pushes, allows squash merges only and requires the CI `gate` job); a push to `main` runs `make check` again but publishes nothing. `make release` tags up-to-date origin/main `vYYYY.MM.DD.HHMM` and pushes the tag; its run does `make check` on a fresh stack built from the image and, only if it passes, publishes `docker.io/injust/mossyleaf-accounts:<tag>` and `:latest` (GitHub Actions, [`.github/workflows/ci.yml`](../.github/workflows/ci.yml)). Then, from a dev machine on that tag:
 
 ```bash
 make deploy      # uses DEPLOY_HOST, DEPLOY_DIR and REMOTE_DOCKER from the root .env
 ```
 
-It refuses a commit whose image is not published, sets `IMAGE`/`TAG` in the server `.env`, pulls, restarts and reapplies the blueprints (so a `branding.css`-only change shows up too); migrations run on start. The image is public: the server pulls it without `docker login`.
+It refuses an image that is not published (`TAG=<tag>` overrides the release tag on HEAD), sets `IMAGE`/`TAG` in the server `.env`, pulls, restarts and reapplies the blueprints (so a `branding.css`-only change shows up too); migrations run on start. The image is public: the server pulls it without `docker login`.
 
-Updating Authentik: read the release notes (`https://docs.goauthentik.io/releases/<year.month>/`) first and upgrade one minor version at a time (2026.8 → 2026.11 → …). Back up, bump `AUTHENTIK_TAG` in the `Dockerfile`, push, then `make deploy`. Migrations only move forward: rolling back across an Authentik version means restoring the database dump taken before the update, then running the previous tag (`make deploy TAG=<previous sha>`).
+Updating Authentik: read the release notes (`https://docs.goauthentik.io/releases/<year.month>/`) first and upgrade one minor version at a time (2026.8 → 2026.11 → …). Back up, bump `AUTHENTIK_TAG` in the `Dockerfile`, open a pull request, merge it, `make release`, then `make deploy`. Migrations only move forward: rolling back across an Authentik version means restoring the database dump taken before the update, then running the previous tag (`make deploy TAG=<previous tag>`).
 
 A blueprint with a YAML syntax error stops the server at start (the migrations import the blueprints): CI catches it, and `make up check` does locally.
 

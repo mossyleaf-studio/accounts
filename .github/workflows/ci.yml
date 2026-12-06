@@ -1,8 +1,11 @@
 name: CI
 
+# main only takes pull requests: the `main` ruleset requires the `gate` job. A push to main (a merged PR) runs the
+# suite again; a pushed v* tag (make release) runs it and publishes IMAGE:<tag> for make deploy.
 on:
   push:
     branches: [main]
+    tags: ["v*"]
   pull_request:
   workflow_dispatch:
 
@@ -41,20 +44,31 @@ jobs:
       - if: failure()
         run: docker compose logs server worker
 
-      - if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+      - if: startsWith(github.ref, 'refs/tags/v')
         uses: docker/login-action@v3
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
       - name: Publish the tested image
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        if: startsWith(github.ref, 'refs/tags/v')
         run: |
-          sha=$(git rev-parse --short=7 HEAD)
-          for tag in "$sha" latest; do
+          for tag in "$GITHUB_REF_NAME" latest; do
             docker tag mossyleaf-accounts:dev "$IMAGE:$tag"
             docker push "$IMAGE:$tag"
           done
 
       - if: always()
         run: docker compose down --volumes
+
+  # The one required check: jobs skipped on purpose pass, a failed or cancelled one fails.
+  gate:
+    if: always()
+    needs: [check]
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "$RESULTS"
+          [[ " $RESULTS " != *" failure "* && " $RESULTS " != *" cancelled "* ]]

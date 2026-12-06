@@ -9,7 +9,7 @@ Everything is configuration: the image `docker.io/injust/mossyleaf-accounts` is 
 | `Dockerfile` | The image: `ghcr.io/goauthentik/server` (version in `AUTHENTIK_TAG`) plus `blueprints/`, `templates/`, `branding/` and `scripts/invite.py` |
 | `compose.yaml` | Local stack: the image built from the Dockerfile as Authentik server (http://localhost:9000) + worker, PostgreSQL 18, Mailpit (http://localhost:8027) |
 | `compose.override.yaml` | Local only: mounts `blueprints/`, `templates/` and `branding/` over the image's copies, so edits need no rebuild |
-| `.github/workflows/ci.yml` | On every push: builds the image, starts it on a fresh stack, runs `make check`, keeps the sign-in screenshots; on `main` it then publishes the tested image to Docker Hub |
+| `.github/workflows/ci.yml` | On every push: builds the image, starts it on a fresh stack, runs `make check`, keeps the sign-in screenshots; on a `v*` tag it then publishes the tested image to Docker Hub |
 | `blueprints/mossyleaf-accounts.yaml` | Sign-in, recovery and password-change flows, invitation and recovery emails per context, password policy, the three brands |
 | `blueprints/mossyleaf-apps.yaml` | Groups `mossydew` / `mossytrunk`, their OIDC providers and applications, group bindings, `zoneinfo` and `mossytrunk_workspace` claims |
 | `branding/` | mossyleaf's logo, favicon, background, `branding.css` (the brand's custom CSS) and self-hosted fonts, served at `/static/dist/custom/`; `injust/` and `personal/` hold the other two brands |
@@ -121,7 +121,7 @@ The sign-in, recovery and password-change flows run in Authentik's compatibility
 
 ## Server
 
-See [deploy/README.md](deploy/README.md): first install, `.env`, Caddy block, first admin, invitations, new apps, backups, updates. Push to `main`, wait for CI to publish the image, then `make deploy` runs that commit's tag on the server. `make deploy-files` / `make deploy` reach the server through `$(DEPLOY_HOST):$(DEPLOY_DIR)`, set in a root `.env` (gitignored):
+See [deploy/README.md](deploy/README.md): first install, `.env`, Caddy block, first admin, invitations, new apps, backups, updates. Merge a pull request into `main`, `make release`, wait for the tag's CI to publish the image, then `make deploy` runs that tag on the server. `make deploy-files` / `make deploy` reach the server through `$(DEPLOY_HOST):$(DEPLOY_DIR)`, set in a root `.env` (gitignored):
 
 ```bash
 DEPLOY_HOST=user@server

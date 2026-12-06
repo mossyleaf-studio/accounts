@@ -2,7 +2,9 @@ DC = docker compose
 -include .env
 
 IMAGE ?= docker.io/injust/mossyleaf-accounts
-TAG ?= $(shell git rev-parse --short=7 HEAD)
+# The release tag on HEAD (make release), else the commit. CI publishes only v* tags.
+TAG ?= $(shell git describe --tags --exact-match --match 'v*' 2>/dev/null || git rev-parse --short=7 HEAD)
+RELEASE_TAG ?= v$(shell date -u +%Y.%m.%d.%H%M)
 PLATFORM ?= linux/amd64
 DEPLOY_HOST ?=
 DEPLOY_DIR ?=
@@ -26,7 +28,7 @@ SHOT = $(DC) run --rm --no-deps playwright npx -y playwright@1.63.0 screenshot -
 # Chromium resolves *.localhost itself: send it through the server as a proxy to reach the other brands.
 BRAND_SHOT = $(SHOT) --proxy-server=http://server:9000 --proxy-bypass='<-loopback>'
 
-.PHONY: up down logs ps apply check invite shots image push deploy-files deploy
+.PHONY: up down logs ps apply check invite shots image push release deploy-files deploy
 
 up: ## Build the image and start Authentik on http://localhost:9000 and Mailpit on http://localhost:8027
 	$(DC) up -d --wait --build
@@ -64,15 +66,21 @@ shots: ## Screenshot the sign-in page at phone and desktop widths, and the other
 image: ## Build the production image locally (IMAGE, TAG, PLATFORM)
 	docker buildx build --platform $(PLATFORM) -t $(IMAGE):$(TAG) -t $(IMAGE):latest --load .
 
-push: ## Build and push the image by hand (CI does it on every push to main once make check passes; run docker login first)
+push: ## Build and push the image by hand (CI does it for every v* tag once make check passes; run docker login first)
 	docker buildx build --platform $(PLATFORM) -t $(IMAGE):$(TAG) -t $(IMAGE):latest --push .
+
+release: ## Tag origin/main as RELEASE_TAG (vYYYY.MM.DD.HHMM) and push it: CI tests it and publishes IMAGE:<tag>, then make deploy
+	git fetch origin main
+	@test "$$(git rev-parse HEAD)" = "$$(git rev-parse origin/main)" || { echo "Check out an up-to-date main first"; exit 1; }
+	git tag $(RELEASE_TAG)
+	git push origin $(RELEASE_TAG)
 
 deploy-files: ## Copy the server compose file, env template and README to DEPLOY_HOST:DEPLOY_DIR
 	$(NEEDS_DEPLOY_TARGET)
 	ssh $(DEPLOY_HOST) 'mkdir -p $(DEPLOY_DIR)'
 	scp deploy/compose.yaml deploy/.env.dist deploy/README.md $(DEPLOY_HOST):$(DEPLOY_DIR)/
 
-deploy: ## Run IMAGE:TAG (published by CI) on DEPLOY_HOST: set it in the server .env, pull, restart, reapply the blueprints
+deploy: ## Run IMAGE:TAG (published by CI for a v* tag; TAG defaults to the one on HEAD) on DEPLOY_HOST: set it in the server .env, pull, restart, reapply the blueprints
 	$(NEEDS_DEPLOY_TARGET)
 	@curl -sf -o /dev/null https://hub.docker.com/v2/repositories/$(patsubst docker.io/%,%,$(IMAGE))/tags/$(TAG) || { echo "$(IMAGE):$(TAG) is not published: CI only publishes it once make check passes (still running, or failed?)"; exit 1; }
 	scp deploy/compose.yaml $(DEPLOY_HOST):$(DEPLOY_DIR)/
