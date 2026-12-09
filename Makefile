@@ -66,10 +66,10 @@ shots: ## Screenshot the sign-in page at phone and desktop widths, and the other
 image: ## Build the production image locally (IMAGE, TAG, PLATFORM)
 	docker buildx build --platform $(PLATFORM) -t $(IMAGE):$(TAG) -t $(IMAGE):latest --load .
 
-push: ## Build and push the image by hand (CI does it for every v* tag once make check passes; run docker login first)
+push: ## Build and push the image by hand (CI does it for every v* tag; run docker login first)
 	docker buildx build --platform $(PLATFORM) -t $(IMAGE):$(TAG) -t $(IMAGE):latest --push .
 
-release: ## Tag origin/main as RELEASE_TAG (vYYYY.MM.DD.HHMM) and push it: CI tests it and publishes IMAGE:<tag>, then make deploy
+release: ## Tag origin/main as RELEASE_TAG (vYYYY.MM.DD.HHMM) and push it: CI builds and publishes IMAGE:<tag> (the smoke test ran on the PR), then make deploy
 	git fetch origin main
 	@test "$$(git rev-parse HEAD)" = "$$(git rev-parse origin/main)" || { echo "Check out an up-to-date main first"; exit 1; }
 	git tag $(RELEASE_TAG)
