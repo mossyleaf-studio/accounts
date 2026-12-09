@@ -1,10 +1,9 @@
 name: CI
 
-# main only takes pull requests: the `main` ruleset requires the `gate` job. A push to main (a merged PR) runs the
-# suite again; a pushed v* tag (make release) runs it and publishes IMAGE:<tag> for make deploy.
+# main only takes pull requests: the `main` ruleset requires the `gate` job, which runs the smoke test there, once.
+# main is not re-tested after a merge; a pushed v* tag (make release) only builds and publishes IMAGE:<tag>.
 on:
   push:
-    branches: [main]
     tags: ["v*"]
   pull_request:
   workflow_dispatch:
@@ -29,19 +28,20 @@ jobs:
 
       - run: make up
 
-      - run: make check
+      - if: github.event_name != 'push'
+        run: make check
 
-      - if: always()
+      - if: always() && github.event_name != 'push'
         run: make shots
 
-      - if: always()
+      - if: always() && github.event_name != 'push'
         uses: actions/upload-artifact@v4
         with:
           name: shots
           path: shots
           if-no-files-found: ignore
 
-      - if: failure()
+      - if: failure() && github.event_name != 'push'
         run: docker compose logs server worker
 
       - if: startsWith(github.ref, 'refs/tags/v')
@@ -50,7 +50,7 @@ jobs:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      - name: Publish the tested image
+      - name: Publish the image
         if: startsWith(github.ref, 'refs/tags/v')
         run: |
           for tag in "$GITHUB_REF_NAME" latest; do
