@@ -1,0 +1,22 @@
+export default async ({ page, shot, url, mailLink, signIn }) => {
+    const email = process.env.VERIFY_EMAIL ?? 'ada@example.com';
+    const password = 'first-password-1234';
+    const { link } = await mailLink(email, 'Votre compte');
+    await page.goto(link);
+    await shot('invitation-confirm');
+    await page.getByRole('button', { name: 'Continue' }).click();
+    await page.locator('input[name="password"]').fill(password);
+    await page.locator('input[name="password_repeat"]').fill(password);
+    await shot('first-password');
+    await page.getByRole('button', { name: 'Continue' }).click();
+    await page.waitForURL(/\/if\/user\//);
+    await page.getByText('MossyDew').first().waitFor();
+    await shot('signed-in-after-invitation');
+    await page.goto(url('mossyleaf', '/flows/-/default/invalidation/'));
+    await page.waitForURL(/mossyleaf-authentication/);
+    await shot('signed-out');
+    await signIn('mossyleaf', email, password);
+    await page.waitForURL(/\/if\/user\//);
+    await page.getByText('MossyDew').first().waitFor();
+    await shot('second-sign-in');
+};

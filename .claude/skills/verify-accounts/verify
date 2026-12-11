@@ -1,0 +1,116 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SKILL="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT="$(cd "$SKILL/../../.." && pwd)"
+cd "$ROOT"
+
+export COMPOSE_PROJECT_NAME=verify-accounts
+export AUTHENTIK_PORT="${VERIFY_AUTHENTIK_PORT:-21050}"
+export MAILPIT_PORT="${VERIFY_MAILPIT_PORT:-21051}"
+export COMPOSE_FILE="compose.yaml:compose.override.yaml:.claude/skills/verify-accounts/compose.verify.yaml"
+export COMPOSE_PROFILES=tools
+TOOLS=".claude/verify-tools"
+EVIDENCE=".claude/verify-evidence"
+
+dc() { docker compose "$@"; }
+die() { echo "verify: $*" >&2; exit 1; }
+
+guard() {
+  [ ! -f .env ] || die ".env in the worktree could override the isolated ports: remove it"
+  dc config --format json | python3 -c '
+import json, sys
+c = json.load(sys.stdin)
+if c["name"] != "verify-accounts":
+    sys.exit("wrong compose project")
+allowed = set(sys.argv[1:])
+published = {p["published"] for s in c["services"].values() for p in s.get("ports", [])}
+bad = published - allowed
+sys.exit("ports outside the verify block: %s" % sorted(bad) if bad else 0)
+' "$AUTHENTIK_PORT" "$MAILPIT_PORT"
+}
+
+up() {
+  guard
+  dc up -d --wait --build server worker postgresql mailpit
+  [ -d "$TOOLS/node_modules/playwright" ] || dc run --rm --no-deps playwright npm install --no-audit --no-fund --prefix "/app/$TOOLS" playwright@1.63.0
+  check
+  idle
+  echo "ready: http://localhost:$AUTHENTIK_PORT (admin akadmin / admin-password), mail http://localhost:$MAILPIT_PORT"
+}
+
+check() { ./scripts/check.sh; }
+
+idle() {
+  echo "Waiting for the worker to finish its backlog (emails queue behind it)..."
+  quiet=0
+  for _ in $(seq 120); do
+    pending="$(dc exec -T postgresql psql -U authentik -d authentik -At -c "select count(*) from authentik_tasks_task where state in ('queued','running','consumed')")"
+    if [ "$pending" = 0 ]; then quiet=$((quiet + 1)); else quiet=0; fi
+    [ "$quiet" -ge 2 ] && return 0
+    sleep 5
+  done
+  die "the worker still has $pending tasks after 10 minutes"
+}
+
+doctor() {
+  guard
+  echo "project: $COMPOSE_PROJECT_NAME  ports: authentik $AUTHENTIK_PORT, mailpit $MAILPIT_PORT"
+  dc ps --format '{{.Service}} {{.State}} {{.Health}}'
+  [ "$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:$AUTHENTIK_PORT/-/health/ready/")" -lt 300 ] || die "authentik not ready"
+  curl -sf "http://localhost:$AUTHENTIK_PORT/if/flow/mossyleaf-authentication/" | grep -q '<title>mossyleaf</title>' || die "sign-in page is not the mossyleaf brand"
+  curl -sf -H "Host: injust.localhost:$AUTHENTIK_PORT" "http://localhost:$AUTHENTIK_PORT/if/flow/mossyleaf-authentication/" | grep -q '<title>Injust</title>' || die "injust brand not served by host"
+  curl -sf "http://localhost:$MAILPIT_PORT/api/v1/info" >/dev/null || die "mailpit not answering"
+  [ -d "$TOOLS/node_modules/playwright" ] || die "playwright tooling missing (run: verify up)"
+  echo "doctor ok"
+}
+
+invite() {
+  guard
+  make -s invite "$@" | sed '/^{/d'
+}
+
+run() {
+  guard
+  [ -f "${1:-}" ] || die "usage: verify run <steps.mjs>"
+  mkdir -p "$EVIDENCE"
+  dc run --rm --no-deps -w /app \
+    -e "VERIFY_STEPS=/app/$1" -e "VERIFY_EVIDENCE=/app/$EVIDENCE" -e "VERIFY_TOOLS=/app/$TOOLS" \
+    -e VERIFY_EMAIL -e "VERIFY_MAILPIT_PORT=$MAILPIT_PORT" -e "VERIFY_PORT=$AUTHENTIK_PORT" -e "VERIFY_MAILPIT=http://mailpit:8025" \
+    playwright node "/app/.claude/skills/verify-accounts/drive.mjs"
+}
+
+tour() {
+  guard
+  invite EMAIL=grace@example.com NAME="Grace Hopper" GROUPS="mossydew mossytrunk" WORKSPACE="Atelier Mousse"
+  invite EMAIL=inge@example.com NAME="Inge Lehmann" CONTEXT=injust
+  invite EMAIL=pam@example.com NAME="Pam Beesly" CONTEXT=personal
+  if invite EMAIL=nobody@example.com GROUPS=no-such-group >/dev/null 2>&1; then die "invite accepted an unknown group"; else echo "invite refuses an unknown group"; fi
+  run .claude/skills/verify-accounts/steps/tour.mjs
+}
+
+mail() {
+  curl -sf "http://localhost:$MAILPIT_PORT/api/v1/messages" | python3 -c '
+import json, sys
+for m in json.load(sys.stdin)["messages"]:
+    print(m["Created"][:19], ",".join(t["Address"] for t in m["To"]), "|", m["Subject"])
+'
+}
+
+down() {
+  guard
+  dc down -v --remove-orphans
+}
+
+case "${1:-}" in
+  up) up ;;
+  doctor) doctor ;;
+  check) guard; check ;;
+  invite) shift; invite "$@" ;;
+  mail) guard; mail ;;
+  apply) guard; make -s apply ;;
+  tour) tour ;;
+  run) shift; run "$@" ;;
+  down) down ;;
+  *) die "usage: verify up | doctor | check | invite EMAIL=.. NAME=.. [CONTEXT=..] [GROUPS=..] | mail | apply | tour | run <steps.mjs> | down" ;;
+esac

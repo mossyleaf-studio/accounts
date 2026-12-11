@@ -1,0 +1,26 @@
+export default async ({ page, shot, url, mailLink, signIn }) => {
+    const email = process.env.VERIFY_EMAIL ?? 'ada@example.com';
+    const newPassword = 'second-password-5678';
+    await page.goto(url('mossyleaf', '/if/flow/mossyleaf-authentication/'));
+    await page.getByRole('link', { name: 'Forgot username or password?' }).click();
+    await page.locator('input[name="uidField"]').fill(email);
+    await shot('recovery-email-asked');
+    await page.getByRole('button', { name: 'Continue' }).click();
+    await page.getByText(/email|courriel/i).first().waitFor();
+    await shot('recovery-email-sent');
+    const { link, message } = await mailLink(email, 'Nouveau mot de passe');
+    console.log(`mail: ${message.Subject}`);
+    await page.goto(link);
+    await page.getByRole('button', { name: 'Continue' }).click();
+    await page.locator('input[name="password"]').fill(newPassword);
+    await page.locator('input[name="password_repeat"]').fill(newPassword);
+    await shot('new-password');
+    await page.getByRole('button', { name: 'Continue' }).click();
+    await page.waitForURL(/\/if\/user\//);
+    await page.goto(url('mossyleaf', '/flows/-/default/invalidation/'));
+    await page.waitForURL(/mossyleaf-authentication/);
+    await signIn('mossyleaf', email, newPassword);
+    await page.waitForURL(/\/if\/user\//);
+    await page.getByText('MossyDew').first().waitFor();
+    await shot('signed-in-with-new-password');
+};
