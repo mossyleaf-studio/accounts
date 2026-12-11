@@ -1,11 +1,8 @@
 #!/usr/bin/env sh
-# Smoke test of a running stack (make up): the blueprints applied, every app
-# has its OpenID configuration, the sign-in page and the brand are served.
 set -eu
 
 BASE="http://localhost:${AUTHENTIK_PORT:-9000}"
 APPS="mossydew mossytrunk mossyleaf-studio muhmeal injust"
-# One brand per context, reached by Host (local domains from compose.yaml).
 PORT="${AUTHENTIK_PORT:-9000}"
 BRANDS="localhost:$PORT=mossyleaf injust.localhost:$PORT=Injust personal.localhost:$PORT=duprat.cloud"
 ATTEMPTS="${CHECK_ATTEMPTS:-60}"
@@ -60,7 +57,6 @@ for brand in $BRANDS; do
   host=${brand%%=*}
   title=${brand#*=}
   curl -sf -H "Host: $host" "$BASE/if/flow/mossyleaf-authentication/" | grep -q "<title>$title</title>" || fail "$host does not serve the $title brand"
-  # Forgot password must stop at the email step on every brand, never jump to the new password.
   jar=$(mktemp)
   curl -sf -c "$jar" -b "$jar" -H "Host: $host" "$BASE/api/v3/flows/executor/mossyleaf-recovery/?query=" >/dev/null
   step=$(curl -sfL -c "$jar" -b "$jar" -H "Host: $host" -H 'Content-Type: application/json' \

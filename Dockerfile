@@ -1,6 +1,3 @@
-# Authentik with the mossyleaf configuration baked in: blueprints, email
-# templates, branding and the invitation script. Bump AUTHENTIK_TAG to update
-# Authentik (one minor version at a time, see deploy/README.md).
 ARG AUTHENTIK_TAG=2026.8.3
 FROM ghcr.io/goauthentik/server:${AUTHENTIK_TAG}
 

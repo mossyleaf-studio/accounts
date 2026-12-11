@@ -17,7 +17,6 @@ context = os.environ.get("INVITE_CONTEXT", "").strip() or "mossyleaf"
 secure = os.environ.get("INVITE_SECURE", "") == "1"
 duration = os.environ.get("INVITE_DURATION", "days=7")
 
-# The link and the email follow the context's brand: its domain, look and sender.
 brand = Brand.objects.filter(attributes__context=context).first()
 if brand is None:
     sys.exit(f"Unknown context: {context}")

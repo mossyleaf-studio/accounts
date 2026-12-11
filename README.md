@@ -1,6 +1,6 @@
 # mossyleaf accounts
 
-Single sign-on for three contexts, each on its own domain: the mossyleaf apps at **https://accounts.mossyleaf.studio**, Injust at **https://accounts.injustmusic.com** and the personal apps at **https://accounts.duprat.cloud**. A self-hosted [Authentik](https://goauthentik.io) **2026.8.3** where the apps are OpenID Connect clients. One account per person, one group per app, no public sign-up.
+Single sign-on for three contexts, each on its own domain: the mossyleaf apps at **https://accounts.mossyleaf.studio**, Injust at **https://accounts.injustmusic.com** and the personal apps at **https://accounts.duprat.cloud**. A self-hosted [Authentik](https://goauthentik.io) where the apps are OpenID Connect clients. One account per person, one group per app, no public sign-up.
 
 Everything is configuration: the image `docker.io/injust/mossyleaf-accounts` is Authentik's official image with this repository's blueprints, email templates and branding copied in. The blueprints declare the groups, OIDC providers, applications, access bindings, flows and brand, so a fresh install is ready on its first start, and updating the server is pulling a newer tag.
 
@@ -9,9 +9,9 @@ Everything is configuration: the image `docker.io/injust/mossyleaf-accounts` is 
 | `Dockerfile` | The image: `ghcr.io/goauthentik/server` (version in `AUTHENTIK_TAG`) plus `blueprints/`, `templates/`, `branding/` and `scripts/invite.py` |
 | `compose.yaml` | Local stack: the image built from the Dockerfile as Authentik server (http://localhost:9000) + worker, PostgreSQL 18, Mailpit (http://localhost:8027) |
 | `compose.override.yaml` | Local only: mounts `blueprints/`, `templates/` and `branding/` over the image's copies, so edits need no rebuild |
-| `.github/workflows/ci.yml` | On every push: builds the image, starts it on a fresh stack, runs `make check`, keeps the sign-in screenshots; on a `v*` tag it then publishes the tested image to Docker Hub |
+| `.github/workflows/ci.yml` | On every pull request: builds the image, starts it on a fresh stack, runs `make check`, keeps the sign-in screenshots (its `gate` job is the check `main` requires); on a `v*` tag it builds the image and publishes it to Docker Hub |
 | `blueprints/mossyleaf-accounts.yaml` | Sign-in, recovery and password-change flows, invitation and recovery emails per context, password policy, the three brands |
-| `blueprints/mossyleaf-apps.yaml` | Groups `mossydew` / `mossytrunk`, their OIDC providers and applications, group bindings, `zoneinfo` and `mossytrunk_workspace` claims |
+| `blueprints/mossyleaf-apps.yaml` | Groups, OIDC providers and applications of the five apps (`mossydew`, `mossytrunk`, `mossyleaf-studio`, `muhmeal`, `injust`), group bindings, `zoneinfo` and `mossytrunk_workspace` claims |
 | `branding/` | mossyleaf's logo, favicon, background, `branding.css` (the brand's custom CSS) and self-hosted fonts, served at `/static/dist/custom/`; `injust/` and `personal/` hold the other two brands |
 | `templates/email/` | Invitation and password-reset emails per context, `mossyleaf-*`, `injust-*`, `personal-*` (HTML + text, French or English from the user's locale) |
 | `scripts/invite.py` | Creates or updates a user, adds groups and emails the invitation (run by `make invite`) |

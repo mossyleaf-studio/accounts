@@ -2,7 +2,6 @@ DC = docker compose
 -include .env
 
 IMAGE ?= docker.io/injust/mossyleaf-accounts
-# The release tag on HEAD (make release), else the commit. CI publishes only v* tags.
 TAG ?= $(shell git describe --tags --exact-match --match 'v*' 2>/dev/null || git rev-parse --short=7 HEAD)
 RELEASE_TAG ?= v$(shell date -u +%Y.%m.%d.%H%M)
 PLATFORM ?= linux/amd64

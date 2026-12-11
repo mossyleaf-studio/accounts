@@ -1,7 +1,5 @@
 name: CI
 
-# main only takes pull requests: the `main` ruleset requires the `gate` job, which runs the smoke test there, once.
-# main is not re-tested after a merge; a pushed v* tag (make release) only builds and publishes IMAGE:<tag>.
 on:
   push:
     tags: ["v*"]
@@ -14,7 +12,6 @@ concurrency:
 
 env:
   IMAGE: docker.io/injust/mossyleaf-accounts
-  # Test the image as published: without compose.override.yaml's source mounts.
   COMPOSE_FILE: compose.yaml
 
 jobs:
@@ -61,7 +58,6 @@ jobs:
       - if: always()
         run: docker compose down --volumes
 
-  # The one required check: jobs skipped on purpose pass, a failed or cancelled one fails.
   gate:
     if: always()
     needs: [check]
