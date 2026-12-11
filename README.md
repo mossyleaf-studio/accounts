@@ -95,7 +95,7 @@ Logout (RP-initiated): redirect the browser to `/application/o/<slug>/end-sessio
 ## Accounts
 
 - **Invitation**: `make invite` (or the admin interface, see the server README) creates the user without a password, adds the groups and emails a link valid 7 days. The link opens a confirmation step (so mail scanners cannot burn it), then asks for a password (at least 12 characters), signs the user in and shows their application dashboard.
-- **Forgot password**: "Forgot username or password?" on the sign-in page asks for the email and sends a link valid 30 minutes, same 12-character rule.
+- **Forgot password**: "Forgot username or password?" on the sign-in page asks for the email and sends a link valid 30 minutes, same 12-character rule. A user with a two-factor device is asked for it before the new password; one who lost it too asks an admin (see [the server README](deploy/README.md#lost-second-factor)).
 - **Sessions** last 30 days, so phones stay signed in.
 - **Account page** (`/if/user/`): name, email, language, password (12-character rule), sessions, and optional two-factor devices: passkeys/WebAuthn, TOTP apps, recovery codes. Two-factor is never forced; a user with a device is asked for it after the password, and a passkey can also be used straight from the sign-in field.
 

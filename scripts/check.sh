@@ -45,6 +45,13 @@ for app in $APPS; do
   echo "  $app: $issuer"
 done
 
+docker compose exec -T worker ak shell -c "
+from authentik.flows.models import FlowStageBinding
+stages = list(FlowStageBinding.objects.filter(target__slug='mossyleaf-recovery').order_by('order').values_list('stage__name', flat=True))
+print('RECOVERY', stages.index('mossyleaf-mfa') < stages.index('mossyleaf-password-prompt'))
+" 2>/dev/null | grep -q '^RECOVERY True' || fail "recovery does not ask for the second factor before the new password"
+echo "  recovery: second factor before the new password"
+
 page=$(curl -sf "$BASE/if/flow/mossyleaf-authentication/") || fail "sign-in page not served"
 printf '%s' "$page" | grep -q 'ShadyDOM.force' || fail "sign-in flow is not in compatibility mode (password managers)"
 echo "  sign-in page: compatibility mode"
