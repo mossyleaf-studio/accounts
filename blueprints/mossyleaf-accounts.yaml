@@ -182,13 +182,11 @@ entries:
       template: email/personal-invitation.html
       token_expiry: days=7
 
-  # One brand per context; a flow step meant for one context is gated on the brand's `context` attribute.
   - model: authentik_policies_expression.expressionpolicy
     id: brand-mossyleaf
     identifiers:
       name: brand-is-mossyleaf
     attrs:
-      # Fallback for any other brand too, so recovery always sends an email.
       expression: return request.http_request.brand.attributes.get("context") not in ("injust", "personal")
   - model: authentik_policies_expression.expressionpolicy
     id: brand-injust

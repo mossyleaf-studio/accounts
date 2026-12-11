@@ -66,8 +66,7 @@
   --pf-c-check__input--accent-color: var(--ml-accent);
 }
 
-/* Page: dark moss ground, sheet centered on both axes.
-   `:not(#_)` lifts specificity above Authentik's scoped `.pf-c-login.ak-flow-executor` rules. */
+/* `:not(#_)` lifts specificity above Authentik's scoped `.pf-c-login.ak-flow-executor` rules. */
 
 html body {
   background: var(--ml-ground) var(--ak-global--background-image) center / cover no-repeat;
@@ -100,8 +99,7 @@ html body {
   border-radius: 0.125rem;
 }
 
-/* Herbarium mounting tape holding the sheet at its top corners.
-   Painted as an image: Authentik forces `background-color: transparent` on pf pseudo-elements. */
+/* Painted as an image: Authentik forces `background-color: transparent` on pf pseudo-elements. */
 .pf-c-login__main:not(#_)::before,
 .pf-c-login__main:not(#_)::after {
   content: "";
@@ -125,7 +123,6 @@ html body {
   transform: rotate(32deg);
 }
 
-/* Sheet contents */
 
 .pf-c-login__main-header.pf-c-brand {
   padding-top: 2.5rem;
@@ -212,7 +209,6 @@ a,
   background: transparent;
 }
 
-/* On the dark ground: language picker and footer links */
 
 ak-locale-select:not(#_) {
   --ak-c-flow-executor__locale-select--Color: var(--ml-lichen);

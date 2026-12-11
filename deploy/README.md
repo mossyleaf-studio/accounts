@@ -138,7 +138,7 @@ docker compose up -d
 
 ## Update / rollback
 
-`main` only takes pull requests (a ruleset refuses direct pushes, allows squash merges only and requires the CI `gate` job); a push to `main` runs `make check` again but publishes nothing. `make release` tags up-to-date origin/main `vYYYY.MM.DD.HHMM` and pushes the tag; its run does `make check` on a fresh stack built from the image and, only if it passes, publishes `docker.io/injust/mossyleaf-accounts:<tag>` and `:latest` (GitHub Actions, [`.github/workflows/ci.yml`](../.github/workflows/ci.yml)). Then, from a dev machine on that tag:
+`main` only takes pull requests (a ruleset refuses direct pushes, allows squash merges only and requires the CI `gate` job, which runs `make check` on the pull request); a push to `main` runs nothing. `make release` tags up-to-date origin/main `vYYYY.MM.DD.HHMM` and pushes the tag; its run builds the image and publishes `docker.io/injust/mossyleaf-accounts:<tag>` and `:latest` (GitHub Actions, [`.github/workflows/ci.yml`](../.github/workflows/ci.yml)). Then, from a dev machine on that tag:
 
 ```bash
 make deploy      # uses DEPLOY_HOST, DEPLOY_DIR and REMOTE_DOCKER from the root .env
