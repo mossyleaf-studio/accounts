@@ -1,0 +1,8 @@
+services:
+  server:
+    image: mossyleaf-accounts:verify
+  worker:
+    image: mossyleaf-accounts:verify
+  playwright:
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
