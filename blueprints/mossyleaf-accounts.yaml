@@ -321,6 +321,11 @@ entries:
         - webauthn
       not_configured_action: skip
       webauthn_user_verification: preferred
+  - model: authentik_flows.flowstagebinding
+    identifiers:
+      target: !KeyOf recovery-flow
+      stage: !KeyOf mfa
+      order: 25
   - model: authentik_stages_identification.identificationstage
     id: identification
     identifiers:

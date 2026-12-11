@@ -114,6 +114,10 @@ From the admin interface: **Directory › Users › Create** (username = email, 
 
 Removing access to an app = removing the user from its group. **Deactivate** blocks every app at once.
 
+## Lost second factor
+
+A password reset asks for the second factor of a user who has one, so the mailbox alone does not open the account. Someone who lost both their password and their device comes to an admin. Make sure of who they are by another way than email, then, in the admin interface: **Directory › Users**, open the user, **MFA Authenticators**, delete the lost device. "Forgot username or password?" then works for them again.
+
 ## Adding a new app
 
 In `blueprints/mossyleaf-apps.yaml`, copy the MossyDew block (group, provider, application, binding) and change the slug, name, redirect URIs and the `!Env` secret name. The app then signs in through whichever context domain it points at (its issuer follows the host). Add the secret to the server `.env` and to `.env.dist`, merge a pull request into `main`, `make release`, then `make deploy` once the tag's CI has published the image. The app gets its discovery document at `https://accounts.mossyleaf.studio/application/o/<slug>/.well-known/openid-configuration`.
