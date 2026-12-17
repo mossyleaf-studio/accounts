@@ -21,10 +21,18 @@ For the operator: Authentik's admin, signed in as `akadmin`. Everything the repo
 
 ## Driving it with verify
 
-- Tour: signs in as the admin, visits users (grace present), groups (mossytrunk), applications (muhmeal), brands (injust.localhost), flows (mossyleaf-authentication), opens the edit dialog of grace and asserts the two custom field labels; screenshot of each.
-- Observable: the lists name the blueprint objects; the dialog shows the fields.
+Preconditions:
+
+- Stack healthy (`verify doctor` ok), `verify seed` run on this fresh stack: it created `adm@example.com` (group mossytrunk, workspace "Atelier Mousse", time zone `Europe/Paris`). The journey flips that user's time zone between `Europe/Paris` and `Europe/Lisbon`, so it can run again.
+
+- **Sign in as the admin.** `await signIn('mossyleaf', 'akadmin', 'admin-password')`. The dashboard header has the link "Admin interface".
+- **Visit the sections.** `await page.goto(url('mossyleaf', '/if/admin/#/<section>'))` for `identity/users` (shows `adm@example.com`), `identity/groups` (mossytrunk), `core/applications` (muhmeal), `core/brands` (injust.localhost), `flow/flows` (mossyleaf-authentication), and `shot` each.
+- **Open the user form.** In the row of `adm@example.com`, the Edit button. The dialog shows "Time zone (IANA, e.g. Europe/Paris)" and "Workspace joined on the first sign-in".
+- **Edit the time zone.** `await page.getByRole('textbox', { name: /Time zone/ }).fill('Europe/Lisbon')` (`Europe/Paris` when it already reads Lisbon), press "Save Changes", open the form again: the field reads the new value.
+- **Proof.** `verify run .claude/skills/verify-accounts/steps/admin.mjs` saves shots `dashboard-admin`, `admin-identity-users`, `admin-identity-groups`, `admin-core-applications`, `admin-core-brands`, `admin-flow-flows`, `admin-user-form-edited`, `admin-user-form-reopened`. The state read: `userByEmail('adm@example.com').attributes.timezone` from the admin API is the new value, printed as `proof: time zone before Europe/Paris` and `proof: time zone after reopening Europe/Lisbon, admin API attributes.timezone Europe/Lisbon` (the other way round on a second run).
 
 ## Gotchas
 
 - The admin pages draw slowly and in the admin's language; assert on blueprint names, not interface words.
-- Not driven: New User, Revoke Sessions, Impersonate, editing a flow or brand, Events, Customization pages, Endpoint Devices, Outposts.
+- The journey leaves `adm@example.com` on the time zone it set; a blueprint reapply does not restore it.
+- Not driven: New User, Revoke Sessions, Impersonate, editing a flow or brand, Events, Customization pages, Endpoint Devices, Outposts, the empty "No Application available." state.

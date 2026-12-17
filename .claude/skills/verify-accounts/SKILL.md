@@ -32,10 +32,11 @@ Read-only: four containers up, Authentik ready, the default host serves the moss
 ```
 .claude/skills/verify-accounts/verify invite EMAIL=ada@example.com NAME="Ada Lovelace" GROUPS="mossydew" [CONTEXT=injust|personal] [WORKSPACE="Atelier Mousse"]
 .claude/skills/verify-accounts/verify mail
+.claude/skills/verify-accounts/verify seed
 .claude/skills/verify-accounts/verify run <steps.mjs>
 ```
 
-`invite` is the repo's `make invite` (the way an operator creates a user and sends the invitation); `mail` lists the Mailpit inbox, newest first. `run` starts a Playwright container with headless Chromium (English) and imports your file, whose default export receives `{ page, context, shot, url, mails, mailLink, mailView, signIn, appRedirects }`:
+`invite` is the repo's `make invite` (the way an operator creates a user and sends the invitation); `mail` lists the Mailpit inbox, newest first; `seed` invites the users the feature journeys use (once per fresh stack). `run` starts a Playwright container with headless Chromium (English) and imports your file, whose default export receives `{ page, context, shot, url, mails, mailLink, mailView, signIn, acceptInvitation, signOut, adminApi, userByEmail, appRedirects }`:
 
 ```js
 export default async ({ page, shot, url, mailLink, signIn }) => {
@@ -48,14 +49,16 @@ export default async ({ page, shot, url, mailLink, signIn }) => {
 
 - `url(brand, path)`: brand is `mossyleaf`, `injust` or `personal`.
 - `signIn(brand, email, password)`: fills the sign-in page and presses Enter (the button label follows the user's language).
-- `mailLink(to, subjectPart)`: waits for the newest email to that address and returns its flow link and the message. `mailView(id)`: the Mailpit page that renders it. `mails(to)`: all messages.
+- `mailLink(to, subjectPart)`: waits for the newest email to that address and returns `{ link, textLink, message }`: the HTML button's link, the plain-text link and the message.
+- `acceptInvitation(brand, email, password)`: opens the invitation, Continue, the password twice, Continue, waits for `/if/user/`. `signOut(brand)`: the invalidation flow, waits for the sign-in URL.
+- `adminApi(path)`: GET on `/api/v3<path>` as `akadmin` (a second browser context). `userByEmail(email)`: that user's row (`last_login`, `password_change_date`, `groups_obj`, `attributes`, `uid`). `mailView(id)`: the Mailpit page that renders it. `mails(to)`: all messages.
 - `shot(name)`: viewport screenshot, path printed.
 - `appRedirects`: the browser never reaches an app. Ports 8080, 8090, 8095 and 8098 (the apps' local redirect URIs) resolve to nothing, and the URL the redirect tried to open (with its `code=`) is appended here. Never click an app tile: they lead to production hosts.
 - Users created by `invite` have no password. Open their invitation link, press Continue, type a password of at least 12 characters twice (fields `password`, `password_repeat`), Continue.
 - Sign out with `page.goto(url(brand, '/flows/-/default/invalidation/'))` then wait for the sign-in URL. Navigate to `about:blank` first after a blocked app redirect. Never clear cookies while a page is still loading: Authentik answers 500 (CSRF).
 - Authentik's pages use shadow DOM: `innerText` of `body` is empty; use roles, text and the `shot` screenshots.
 
-Features and their tour: [features/README.md](features/README.md). `verify tour` creates the tour users and runs the whole tour in about 3 minutes.
+Features, their entry contract and their journeys (`steps/<feature>.mjs`): [features/README.md](features/README.md). `verify seed` then one `verify run` per journey proves a feature; `verify tour` creates the tour users and runs the whole tour in about 3 minutes.
 
 ## Evidence
 

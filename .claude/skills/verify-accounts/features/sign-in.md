@@ -27,12 +27,24 @@ The sign-in flow `mossyleaf-authentication` is the one page every user sees. Its
 
 ## Driving it with verify
 
-- `signIn(brand, email, password)` in a steps file; `page.locator('input[name="uidField"]')` and `input[name="password"]` are the fields, Enter submits.
-- Tour: the three brands desktop and phone (title and labels asserted, tab title per brand), wrong password banner, language menu (`ak-locale-select select`, label "français (French)"), sign-out and sign-in again.
-- Not driven: lockout after five wrong passwords, second factor and passkey (need a device), session length.
+Preconditions:
+
+- Stack healthy (`verify doctor` ok), `verify seed` run on this fresh stack, so `signin@example.com` has an unused invitation. The journey runs once per stack.
+- Run it in a fresh browser (each `verify run` is one).
+
+- **Open the page on each brand.** `await page.goto(url(brand, '/if/flow/mossyleaf-authentication/'))` for `mossyleaf`, `injust` and `personal`. The fields `input[name="uidField"]`, the button "Log in", the link "Forgot username or password?" and `ak-locale-select select` are there; the tab title is "Sign in - mossyleaf", "Sign in - Injust" or "Sign in - duprat.cloud".
+- **Phone layout.** `await page.setViewportSize({ width: 390, height: 844 })` then `shot`. The card fits the 390 px width on each brand.
+- **Wrong password.** `await signIn('mossyleaf', 'nobody@example.com', 'wrong-password-123')`. `await page.getByText('Failed to authenticate.').first().waitFor()`: the red banner shows and the fields stay.
+- **Language.** `await page.locator('ak-locale-select select').selectOption({ label: 'français (French)' })`. The labels and the button switch to French.
+- **Sign in for real.** `await acceptInvitation('mossyleaf', 'signin@example.com', 'sign-in-pass-1234')` (the invitation link, Continue, the password twice, Continue). The browser lands on `/if/user/` with the MossyDew tile.
+- **Session.** `await page.goto(url('mossyleaf', '/if/user/'))` and the MossyDew tile shows again without a new sign-in.
+- **Sign out and in.** `await signOut()` ends on the sign-in URL; `await signIn('mossyleaf', 'signin@example.com', 'sign-in-pass-1234')` returns to `/if/user/`.
+- **Proof.** `verify run .claude/skills/verify-accounts/steps/sign-in.mjs` saves shots `sign-in-mossyleaf`, `sign-in-mossyleaf-phone`, `sign-in-injust`, `sign-in-injust-phone`, `sign-in-personal`, `sign-in-personal-phone`, `sign-in-wrong-password`, `sign-in-in-french`, `signed-in`, `signed-out`, `signed-in-again`. The state read: `userByEmail('signin@example.com').last_login` (admin API `GET /api/v3/core/users/?email=signin@example.com`) is not null, printed as `proof: signin@example.com last_login <timestamp>`; the three `proof: brand` lines name the tab titles above; `browser log: clean`.
 
 ## Gotchas
 
 - The title "Sign in" stays English whatever the language; labels and button follow it.
-- Clearing cookies while the page loads makes Authentik answer HTTP 500 (CSRF cookie not set). Sign out through the flow instead.
-- Starting a recovery for an unknown address and then opening an invitation link in the same browser ends on "La requête a été refusée / Unknown error": use a fresh browser state between them.
+- Clearing cookies while the page loads makes Authentik answer HTTP 500 (CSRF cookie not set). Sign out through the flow instead (`signOut` goes to `about:blank` first).
+- Starting a recovery for an unknown address and then opening an invitation link in the same browser ends on "La requête a été refusée / Unknown error": the journey clears the cookies on `about:blank` between the wrong password and the invitation.
+- A user's saved language shows on the sign-in page after their first sign-in on that browser (`invite` saves French): use `signIn`, not the button label.
+- Not driven: lockout after five wrong passwords, second factor and passkey (need an enrolled device), session length (30 days), redirect-back with `?next=` (the authorize URLs of `app-access.md` go through it only when signed out, not driven).

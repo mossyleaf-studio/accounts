@@ -39,8 +39,9 @@ const mails = async (to) => {
 const mailLink = async (to, subject = '') => {
     for (let attempt = 0; attempt < 30; attempt++) {
         const message = (await mails(to)).find((m) => m.Subject.includes(subject));
-        const link = message?.Text.match(/https?:\/\/\S*\/if\/flow\/\S+/)?.[0];
-        if (link) return { link, message };
+        const link = message?.HTML.match(/href="([^"]*\/if\/flow\/[^"]*)"/)?.[1].replaceAll('&amp;', '&');
+        const textLink = message?.Text.match(/https?:\/\/\S*\/if\/flow\/\S+/)?.[0];
+        if (link) return { link, textLink, message };
         await new Promise((resolve) => setTimeout(resolve, 1000));
     }
     throw new Error(`no email to ${to} with a flow link`);
@@ -55,10 +56,41 @@ const signIn = async (brand, user, password) => {
     await page.locator('input[name="password"]').press('Enter');
 };
 
+const acceptInvitation = async (brand, email, password) => {
+    const { link } = await mailLink(email, 'Votre compte');
+    await page.goto(link);
+    await page.getByRole('button', { name: 'Continue' }).click();
+    await page.locator('input[name="password"]').fill(password);
+    await page.locator('input[name="password_repeat"]').fill(password);
+    await page.getByRole('button', { name: 'Continue' }).click();
+    await page.waitForURL(/\/if\/user\//);
+};
+
+const signOut = async (brand = 'mossyleaf') => {
+    await page.goto('about:blank');
+    await page.goto(url(brand, '/flows/-/default/invalidation/'));
+    await page.waitForURL(/mossyleaf-authentication/);
+};
+
+let adminPage = null;
+const adminApi = async (apiPath) => {
+    if (!adminPage) {
+        adminPage = await (await browser.newContext({ locale: 'en-GB' })).newPage();
+        await adminPage.goto(url('mossyleaf', '/if/flow/mossyleaf-authentication/'));
+        await adminPage.locator('input[name="uidField"]').fill('akadmin');
+        await adminPage.locator('input[name="password"]').fill('admin-password');
+        await adminPage.locator('input[name="password"]').press('Enter');
+        await adminPage.waitForURL(/\/if\/user\//);
+    }
+    return adminPage.evaluate(async (target) => (await fetch(`/api/v3${target}`)).json(), apiPath);
+};
+
+const userByEmail = async (email) => (await adminApi(`/core/users/?email=${encodeURIComponent(email)}`)).results[0];
+
 let failure = null;
 try {
     const steps = (await import(process.env.VERIFY_STEPS)).default;
-    await steps({ page, context, shot, url, mails, mailLink, mailView, signIn, appRedirects });
+    await steps({ page, context, shot, url, mails, mailLink, mailView, signIn, acceptInvitation, signOut, adminApi, userByEmail, appRedirects });
 } catch (error) {
     failure = error;
     await shot('failure').catch(() => {});
