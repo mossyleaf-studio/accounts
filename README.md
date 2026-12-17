@@ -48,13 +48,13 @@ Local client secrets: `mossydew-local-secret` and `mossytrunk-local-secret` (ove
 
 ## Contract with the apps
 
-| | MossyDew | MossyTrunk | muhmeal | injust |
-|---|---|---|---|---|
-| `client_id` | `mossydew` | `mossytrunk` | `muhmeal` | `injust` |
-| `client_secret` | `MOSSYDEW_CLIENT_SECRET` | `MOSSYTRUNK_CLIENT_SECRET` | `MUHMEAL_CLIENT_SECRET` | `INJUST_CLIENT_SECRET` |
-| Redirect URIs (strict) | `https://mossydew.mossyleaf.studio/login/check`, `http://localhost:8090/login/check` | `https://mossytrunk.mossyleaf.studio/login/check`, `http://localhost:8080/login/check` | `$MUHMEAL_URL/login/check` | `$INJUST_URL/login/check` |
-| Post-logout redirect URIs (strict) | `https://mossydew.mossyleaf.studio/`, `http://localhost:8090/` | `https://mossytrunk.mossyleaf.studio/`, `http://localhost:8080/` | `$MUHMEAL_URL/` | `$INJUST_URL/` |
-| Group allowed to sign in | `mossydew` | `mossytrunk` | `muhmeal` | `injust` |
+| | MossyDew | MossyTrunk | muhmeal | injust | GlitchTip |
+|---|---|---|---|---|---|
+| `client_id` | `mossydew` | `mossytrunk` | `muhmeal` | `injust` | `glitchtip` |
+| `client_secret` | `MOSSYDEW_CLIENT_SECRET` | `MOSSYTRUNK_CLIENT_SECRET` | `MUHMEAL_CLIENT_SECRET` | `INJUST_CLIENT_SECRET` | `GLITCHTIP_CLIENT_SECRET` |
+| Redirect URIs (strict) | `https://mossydew.mossyleaf.studio/login/check`, `http://localhost:8090/login/check` | `https://mossytrunk.mossyleaf.studio/login/check`, `http://localhost:8080/login/check` | `$MUHMEAL_URL/login/check` | `$INJUST_URL/login/check` | `$GLITCHTIP_URL/accounts/oidc/mossyleaf/login/callback/` |
+| Post-logout redirect URIs (strict) | `https://mossydew.mossyleaf.studio/`, `http://localhost:8090/` | `https://mossytrunk.mossyleaf.studio/`, `http://localhost:8080/` | `$MUHMEAL_URL/` | `$INJUST_URL/` | none |
+| Group allowed to sign in | `mossydew` | `mossytrunk` | `muhmeal` | `injust` | `authentik Admins` |
 
 Endpoints (`<slug>` = the `client_id`; host = the app's context domain, `accounts.mossyleaf.studio` below, `accounts.injustmusic.com` for injust, `accounts.duprat.cloud` for muhmeal; locally `http://localhost:9000`, `http://injust.localhost:9000`, `http://personal.localhost:9000`):
 
