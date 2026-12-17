@@ -163,3 +163,7 @@ docker compose exec -T worker ak apply_blueprint custom/mossyleaf-accounts.yaml 
 docker compose exec -T worker ak test_email you@example.com                                                     # check SMTP
 docker compose down        # stop, data kept
 ```
+
+## Error reporting
+
+`AUTHENTIK_ERROR_REPORTING__ENABLED=true` with `AUTHENTIK_ERROR_REPORTING__SENTRY_DSN` set sends server and worker exceptions to our GlitchTip (org mossyleaf, project accounts). Never enable it with an empty DSN: authentik would then report to its own Sentry.
