@@ -52,7 +52,7 @@ Local client secrets: `mossydew-local-secret` and `mossytrunk-local-secret` (ove
 |---|---|---|---|---|---|
 | `client_id` | `mossydew` | `mossytrunk` | `muhmeal` | `injust` | `glitchtip` |
 | `client_secret` | `MOSSYDEW_CLIENT_SECRET` | `MOSSYTRUNK_CLIENT_SECRET` | `MUHMEAL_CLIENT_SECRET` | `INJUST_CLIENT_SECRET` | `GLITCHTIP_CLIENT_SECRET` |
-| Redirect URIs (strict) | `https://mossydew.mossyleaf.studio/login/check`, `http://localhost:8090/login/check` | `https://mossytrunk.mossyleaf.studio/login/check`, `http://localhost:8080/login/check` | `$MUHMEAL_URL/login/check` | `$INJUST_URL/login/check` | `$GLITCHTIP_URL/accounts/oidc/mossyleaf/login/callback/` |
+| Redirect URIs (strict) | `https://mossydew.mossyleaf.studio/login/check`, `http://localhost:8090/login/check` | `https://mossytrunk.mossyleaf.studio/login/check`, `http://localhost:8080/login/check` | `$MUHMEAL_URL/login/check` | `$INJUST_URL/login/check` | `$GLITCHTIP_URL/accounts/oidc/mossyleaf/login/callback/`, `$GLITCHTIP_ALT_URL/accounts/oidc/mossyleaf/login/callback/` |
 | Post-logout redirect URIs (strict) | `https://mossydew.mossyleaf.studio/`, `http://localhost:8090/` | `https://mossytrunk.mossyleaf.studio/`, `http://localhost:8080/` | `$MUHMEAL_URL/` | `$INJUST_URL/` | none |
 | Group allowed to sign in | `mossydew` | `mossytrunk` | `muhmeal` | `injust` | `authentik Admins` |
 

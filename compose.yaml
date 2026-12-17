@@ -32,6 +32,7 @@ x-authentik: &authentik
     INJUST_URL: ${INJUST_URL:-http://localhost:8098}
     GLITCHTIP_CLIENT_SECRET: ${GLITCHTIP_CLIENT_SECRET:-glitchtip-local-secret}
     GLITCHTIP_URL: ${GLITCHTIP_URL:-http://localhost:8000}
+    GLITCHTIP_ALT_URL: ${GLITCHTIP_ALT_URL:-http://127.0.0.1:8000}
     # One brand per context; browsers resolve *.localhost to this machine.
     MOSSYLEAF_ACCOUNTS_DOMAIN: localhost:${AUTHENTIK_PORT:-9000}
     INJUST_ACCOUNTS_DOMAIN: injust.localhost:${AUTHENTIK_PORT:-9000}
