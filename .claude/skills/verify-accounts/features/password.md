@@ -24,12 +24,21 @@ One flow, `mossyleaf-recovery` (title "Choose a new password"), serves forgotten
 
 ## Driving it with verify
 
-- `steps/forgot-password.mjs` (`VERIFY_EMAIL`, default ada): asks for the reset, waits for the email `Nouveau mot de passe`, sets `second-password-5678`, signs out, signs in with it.
-- Tour: the recovery page and the check-inbox screen on the three brands, an unknown address on mossyleaf, the reset emails of Injust and duprat.cloud asserted by subject, the change-password flow as grace.
-- Stored result: the email in Mailpit; signing in with the new password.
+Preconditions:
+
+- Stack healthy (`verify doctor` ok), `verify seed` run on this fresh stack: it invited `pass@example.com` (group mossydew). The journey accepts that invitation itself (password `pass-first-1234`), so it runs once per stack; `VERIFY_EMAIL=<address>` (after `verify invite`) runs it for another user.
+
+- **Set the first password.** `await acceptInvitation('mossyleaf', email, 'pass-first-1234')` then `await signOut()`. Read `userByEmail(email).password_change_date` as the value before.
+- **Ask for the reset.** `await page.getByRole('link', { name: 'Forgot username or password?' }).click()`, fill `input[name="uidField"]` with the address, Continue. The page says "Check your Inbox for a verification email." and offers "Resend Email".
+- **Open the email link.** `const { link, message } = await mailLink(email, 'Nouveau mot de passe'); await page.goto(link)`. The subject is "Nouveau mot de passe mossyleaf · Reset your mossyleaf password"; Continue on the confirmation.
+- **Too short.** Type `short` in both fields, Continue. "Use at least 12 characters." shows and the fields stay.
+- **New password.** Type `pass-second-5678` twice, Continue. `/if/user/`, signed in.
+- **Old and new.** `await signOut()`; `await signIn('mossyleaf', email, 'pass-first-1234')` shows "Failed to authenticate."; `await signIn('mossyleaf', email, 'pass-second-5678')` reaches `/if/user/` with the MossyDew tile.
+- **Proof.** `verify run .claude/skills/verify-accounts/steps/password.mjs` saves shots `recovery-email-asked`, `recovery-email-sent`, `new-password-too-short`, `new-password`, `signed-in-after-reset`, `old-password-refused`, `signed-in-with-new-password`. The state read: `userByEmail('pass@example.com').password_change_date` is later than the value before, printed as `proof: before password_change_date <t1>` and `proof: after password_change_date <t2>, old password refused, new one accepted`; `verify mail` lists the reset email to `pass@example.com`.
 
 ## Gotchas
 
-- The link is single use and bound to the browser session that asked: ask and open it in the same run.
+- The link is single use and bound to the browser session that asked: ask and open it in the same run. Asking twice in one browser session leaves the second ask on "Check your Inbox" (the flow resumes where it was): open a fresh browser state between asks.
+- A reset requested from the sign-in page carries `?next=%2F`, and the plain-text part of that email writes the link with `&amp;` (the HTML button is correct). `mailLink` returns the button's link, which is what a person clicks.
 - `Failed to authenticate.` after a reset means the old password is still being typed.
-- Not driven: the second factor, link expiry after 30 minutes, "Resend Email", a password under 12 characters.
+- Not driven: the second factor on recovery (needs an enrolled device), link expiry after 30 minutes, "Resend Email" pressed, change-password from the settings (driven by `dashboard-and-settings.md`).

@@ -21,12 +21,19 @@ Accounts are not self-service. The operator invites a person; the person chooses
 
 ## Driving it with verify
 
-- `steps/accept-invitation.mjs` (set `VERIFY_EMAIL` to the invited address): finds the email with `mailLink(email, 'Votre compte')`, opens it, Continue, types the password `first-password-1234`, lands on `/if/user/`, signs out, signs in again with the password.
-- Stored result: `verify mail` shows the invitation (subject "Votre compte <brand> · Your <brand> account"); the admin Users list shows the user and its Last login.
-- Tour: three invitations (grace, inge, pam), one per brand, each accepted through the browser; emails rendered in Mailpit.
+Preconditions:
+
+- Stack healthy (`verify doctor` ok), `verify seed` run on this fresh stack: it invited `ada@example.com` (group mossydew). The journey runs once per stack; for another address run `verify invite EMAIL=.. NAME=.. GROUPS=mossydew` and set `VERIFY_EMAIL=<address>` before `verify run`.
+
+- **Read the user before.** `await userByEmail(email)`. `last_login` is `null`, `groups_obj` is `mossydew`, `attributes.timezone` is `Europe/Paris`.
+- **Open the invitation.** `const { link, message } = await mailLink(email, 'Votre compte'); await page.goto(link)`. The subject is "Votre compte mossyleaf · Your mossyleaf account" and the page "Choose a new password" shows the address with "Not you?" and the button Continue.
+- **Confirm and choose.** `await page.getByRole('button', { name: 'Continue' }).click()`, fill `input[name="password"]` and `input[name="password_repeat"]` with `first-password-1234`, Continue. `await page.waitForURL(/\/if\/user\//)`: the Application Dashboard with the MossyDew tile.
+- **Sign out and in with it.** `await signOut()` then `await signIn('mossyleaf', email, 'first-password-1234')`; `/if/user/` again.
+- **Unknown group.** `verify invite EMAIL=nobody@example.com GROUPS=no-such-group` exits non-zero and sends nothing (`verify tour` runs it and prints "invite refuses an unknown group").
+- **Proof.** `verify run .claude/skills/verify-accounts/steps/invitation.mjs` saves shots `invitation-confirm`, `first-password`, `signed-in-after-invitation`, `signed-out`, `second-sign-in`. The state read: `userByEmail('ada@example.com')` after the run has `last_login` not null, `password_change_date` later than before and `is_active` true, printed as `proof: before ada@example.com|last_login null|groups mossydew|timezone Europe/Paris` and `proof: after ada@example.com|last_login <timestamp>|password_change_date moved|is_active true`. `verify mail` lists `ada@example.com | Votre compte mossyleaf · Your mossyleaf account`.
 
 ## Gotchas
 
-- Each `invite` creates a new link; use the newest email. A link is consumed when its flow completes or restarts.
+- Each `invite` creates a new link; `mailLink` takes the newest email. A link is consumed when its flow completes or restarts, so a second run of the journey on the same user fails at the password fields: re-invite first (the new link works again) or start a fresh stack.
 - `invite` prints Authentik JSON log lines; the helper filters them. The exit code is the real answer.
-- Not driven: `REMOTE=1` invitation on the server, an expired link.
+- Not driven: `REMOTE=1` invitation on the server, an expired link (valid 7 days), re-inviting an existing address ("already exists"); the invitation of the other two brands is read by `emails.md` and accepted by `verify tour`.

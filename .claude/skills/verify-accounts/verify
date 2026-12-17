@@ -80,6 +80,19 @@ run() {
     playwright node "/app/.claude/skills/verify-accounts/drive.mjs"
 }
 
+seed() {
+  guard
+  invite EMAIL=ada@example.com NAME="Ada Lovelace" GROUPS="mossydew"
+  invite EMAIL=signin@example.com NAME="Sign In" GROUPS="mossydew"
+  invite EMAIL=dash@example.com NAME="Dash Board" GROUPS="mossydew mossytrunk" WORKSPACE="Atelier Mousse"
+  invite EMAIL=adm@example.com NAME="Adm Target" GROUPS="mossytrunk" WORKSPACE="Atelier Mousse"
+  invite EMAIL=pass@example.com NAME="Pass Word" GROUPS="mossydew"
+  invite EMAIL=apps@example.com NAME="Apps Access" GROUPS="mossydew"
+  invite EMAIL=mail-a@example.com NAME="Mail A"
+  invite EMAIL=mail-b@example.com NAME="Mail B" CONTEXT=injust
+  invite EMAIL=mail-c@example.com NAME="Mail C" CONTEXT=personal
+}
+
 tour() {
   guard
   invite EMAIL=grace@example.com NAME="Grace Hopper" GROUPS="mossydew mossytrunk" WORKSPACE="Atelier Mousse"
@@ -109,8 +122,9 @@ case "${1:-}" in
   invite) shift; invite "$@" ;;
   mail) guard; mail ;;
   apply) guard; make -s apply ;;
+  seed) seed ;;
   tour) tour ;;
   run) shift; run "$@" ;;
   down) down ;;
-  *) die "usage: verify up | doctor | check | invite EMAIL=.. NAME=.. [CONTEXT=..] [GROUPS=..] | mail | apply | tour | run <steps.mjs> | down" ;;
+  *) die "usage: verify up | doctor | check | invite EMAIL=.. NAME=.. [CONTEXT=..] [GROUPS=..] | mail | apply | seed | tour | run <steps.mjs> | down" ;;
 esac
