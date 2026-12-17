@@ -2,7 +2,7 @@
 set -eu
 
 BASE="http://localhost:${AUTHENTIK_PORT:-9000}"
-APPS="mossydew mossytrunk mossyleaf-studio muhmeal injust"
+APPS="mossydew mossytrunk mossyleaf-studio muhmeal injust glitchtip"
 PORT="${AUTHENTIK_PORT:-9000}"
 BRANDS="localhost:$PORT=mossyleaf injust.localhost:$PORT=Injust personal.localhost:$PORT=duprat.cloud"
 ATTEMPTS="${CHECK_ATTEMPTS:-60}"
