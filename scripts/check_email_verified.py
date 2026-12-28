@@ -1,4 +1,5 @@
 import os
+import runpy
 from urllib.parse import quote
 
 from django.test import Client
@@ -90,6 +91,23 @@ def scenario(name, send, expected):
         user.delete()
 
 
+def reinvite_after_email_change():
+    emails = ["check-mistyped@example.com", "check-corrected@example.com"]
+    User.objects.filter(username__in=emails).delete()
+    user = User.objects.create(username=emails[0], email=emails[0], name="mistyped")
+    try:
+        keys = []
+        for email in emails:
+            User.objects.filter(pk=user.pk).update(email=email)
+            os.environ["INVITE_EMAIL"] = email
+            runpy.run_path("/mossyleaf/invite.py")
+            keys.append(FlowToken.objects.get(user=user).key)
+        assert not FlowToken.objects.filter(key=keys[0]).exists(), "the link mailed to the old address still works"
+    finally:
+        user.delete()
+
+
+reinvite_after_email_change()
 scenario("invited", invite, True)
 scenario("forgot", forgot_password, True)
 scenario("copied", lambda user: admin_post(user, "recovery", {}), False)

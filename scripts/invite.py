@@ -5,6 +5,7 @@ from rest_framework.test import APIClient
 
 from authentik.brands.models import Brand
 from authentik.core.models import Group, User
+from authentik.flows.models import FlowToken
 from authentik.stages.email.models import EmailStage
 
 email = os.environ["INVITE_EMAIL"].strip().lower()
@@ -55,6 +56,7 @@ admin = User.objects.filter(is_active=True, groups__is_superuser=True).first()
 if admin is None:
     sys.exit("No active superuser to send the invitation as")
 stage = EmailStage.objects.get(name=f"{context}-invitation-email")
+FlowToken.objects.filter(identifier=f"{user.uid}-password-reset").delete()
 client = APIClient()
 client.force_authenticate(admin)
 response = client.post(
