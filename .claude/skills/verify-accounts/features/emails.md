@@ -12,7 +12,7 @@ Two emails exist, each in three brand versions, each in French and English in th
 - `reset-personal`: subject "Nouveau mot de passe duprat.cloud · Reset your duprat.cloud password".
 - `sender`: mossyleaf mails come from "mossyleaf <accounts@mossyleaf.test>" locally; Injust and duprat.cloud use their own sender address.
 - `language`: the text follows the user's language (French for invited users, English for others); the subject carries both.
-- `text-copy`: every email also has a plain-text part with the same link.
+- `text-copy`: every email also has a plain-text part with the same link as the button, and the name as typed.
 
 ## How to get to it (user POV)
 
@@ -30,12 +30,12 @@ Preconditions:
 - **Read the three invitations.** `const { link, message } = await mailLink(email, 'Votre compte')` for each address. The subject carries the brand ("Votre compte Injust · Your Injust account"), `message.From.Address` is the brand's sender (`accounts@mossyleaf.test`, `accounts@injustmusic.com`, `accounts@duprat.cloud`), the link is on the brand's host (`localhost`, `injust.localhost`, `personal.localhost`) and the plain-text part has `flow_token=`.
 - **Render each one.** `await page.goto(mailView(message.ID))`, `shot`. The frame, the button "Choisir mon mot de passe" and the French and English text show in the brand's look.
 - **Ask the three resets.** `await page.goto(url(brand, '/if/flow/mossyleaf-recovery/'))`, fill `input[name="uidField"]` with the address, Continue, then `mailLink(email, 'Nouveau mot de passe')`: "Nouveau mot de passe <brand> · Reset your <brand> password", rendered through `mailView`.
-- **Reset from the sign-in page.** Click "Forgot username or password?", ask for `mail-a`, read the button link and the plain-text link of the message: the run prints both.
+- **Reset from the sign-in page.** Click "Forgot username or password?", ask for `mail-a`, read the button link and the plain-text link of the message: the run prints both and fails when they differ (as it does for every other email).
+- **Follow the text links.** The plain-text reset link of `mail-a` sets a new password; the plain-text invitation link of `mail-b` accepts its invitation. Both end on `/if/user/`, so the journey needs a fresh seed.
 - **Unknown address.** On a fresh browser state, ask a reset for `nobody-here@example.com`: the same "Check your Inbox" screen. Then ask for `mail-a` again, wait until its next reset email is in Mailpit and read `mails('nobody-here@example.com')`: no message.
-- **Proof.** `verify run .claude/skills/verify-accounts/steps/emails.mjs` saves shots `invitation-email-mossyleaf`, `invitation-email-injust`, `invitation-email-personal`, `reset-email-mossyleaf`, `reset-email-injust`, `reset-email-personal`, `reset-unknown-address`. The state read is Mailpit: the printed `proof: invitation ...` and `proof: reset ...` lines show subject, sender and link per brand, and `proof: emails sent to an unknown address: 0`. `verify mail` lists the same subjects.
+- **Proof.** `verify run .claude/skills/verify-accounts/steps/emails.mjs` saves shots `invitation-email-mossyleaf`, `invitation-email-injust`, `invitation-email-personal`, `reset-email-mossyleaf`, `reset-email-injust`, `reset-email-personal`, `reset-by-text-link`, `invitation-by-text-link`, `reset-unknown-address`. The state read is Mailpit: the printed `proof: invitation ...` and `proof: reset ...` lines show subject, sender and link per brand, and `proof: emails sent to an unknown address: 0`. `verify mail` lists the same subjects.
 
 ## Gotchas
 
 - Mailpit keeps messages until `down`; `mailLink` takes the newest for an address.
-- The journey prints `APP BUG: the plain-text link differs from the button link (&amp; in the text part)` when a reset is asked from the sign-in page (`?next=%2F&flow_token=..`): the text part escapes the `&`, so a person who copies the plain link lands on an expired flow. The HTML button is correct. This is reported, not fixed here.
 - Not driven: the second-factor reset and mail clients' own rendering.

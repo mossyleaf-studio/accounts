@@ -56,9 +56,9 @@ const signIn = async (brand, user, password) => {
     await page.locator('input[name="password"]').press('Enter');
 };
 
-const acceptInvitation = async (brand, email, password) => {
-    const { link } = await mailLink(email, 'Votre compte');
-    await page.goto(link);
+const acceptInvitation = async (brand, email, password, part = 'link') => {
+    const mail = await mailLink(email, 'Votre compte');
+    await page.goto(mail[part]);
     await page.getByRole('button', { name: 'Continue' }).click();
     await page.locator('input[name="password"]').fill(password);
     await page.locator('input[name="password_repeat"]').fill(password);
