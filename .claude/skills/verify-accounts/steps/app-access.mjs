@@ -38,7 +38,7 @@ export default async ({ page, shot, url, acceptInvitation, appRedirects, userByE
         return (await fetch('/application/o/userinfo/', { headers: { Authorization: `Bearer ${tokens.access_token}` } })).json();
     }, { code, redirect });
     const stored = await userByEmail(email);
-    console.log(`proof: userinfo ${JSON.stringify({ email: claims.email, groups: claims.groups, zoneinfo: claims.zoneinfo })}, sub ${claims.sub}, stored pk ${stored.pk} uid ${stored.uid}`);
-    if (claims.email !== email || claims.groups.join() !== 'mossydew' || claims.zoneinfo !== 'Europe/Paris') throw new Error('userinfo claims are off');
+    console.log(`proof: userinfo ${JSON.stringify({ email: claims.email, email_verified: claims.email_verified, groups: claims.groups, zoneinfo: claims.zoneinfo })}, sub ${claims.sub}, stored pk ${stored.pk} uid ${stored.uid}`);
+    if (claims.email !== email || claims.email_verified !== true || claims.groups.join() !== 'mossydew' || claims.zoneinfo !== 'Europe/Paris') throw new Error('userinfo claims are off');
     console.log(`proof: MossyTrunk denied, MossyDew code redirect to ${redirect}`);
 };

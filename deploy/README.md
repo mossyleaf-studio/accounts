@@ -104,13 +104,19 @@ make invite REMOTE=1 CONTEXT=personal EMAIL=ada@example.com NAME="Ada Lovelace" 
 
 `CONTEXT` (`mossyleaf` by default, `injust` or `personal`) picks the brand: the link points at that context's domain and the email has its look and sender. `GROUPS` defaults to the context's apps (`personal` has no app and no default group).
 
-`TIMEZONE` (default `Europe/Paris`, sent as the `zoneinfo` claim) and `LOCALE` (default `fr`, language of the email and of the account pages) are optional. `WORKSPACE` is the exact name of the MossyTrunk workspace the person joins on their first MossyTrunk sign-in (sent as the `mossytrunk_workspace` claim); without it they get a workspace of their own. It is only read on that first sign-in. Running it again for an existing email only adds the groups (and sets `WORKSPACE` when given) and sends a fresh link (the previous one stops working).
+`TIMEZONE` (default `Europe/Paris`, sent as the `zoneinfo` claim) and `LOCALE` (default `fr`, language of the email and of the account pages) are optional. `WORKSPACE` is the exact name of the MossyTrunk workspace the person joins on their first MossyTrunk sign-in (sent as the `mossytrunk_workspace` claim); without it they get a workspace of their own. It is only read on that first sign-in. Running it again for an existing email only adds the groups (and sets `WORKSPACE` when given) and sends a fresh link (the previous one stops working). To correct a wrong email address, change it on the user, then invite again with `make invite`, never with the admin interface: its **Email recovery link** reuses the link already sent, which the holder of the old address could then use to verify the new one.
 
 On the server (the script is in the image): `docker compose exec -T -e INVITE_EMAIL=ada@example.com -e INVITE_NAME="Ada Lovelace" -e INVITE_GROUPS="mossydew" -e INVITE_CONTEXT=mossyleaf -e INVITE_SECURE=1 worker sh -c 'ak shell < /mossyleaf/invite.py'`
 
 From the admin interface: **Directory › Users › Create** (username = email, name, email), open the user, **Groups › Add to existing group**, then **Recovery › Email recovery link** and pick the `<context>-invitation-email` stage (`mossyleaf`, `injust` or `personal`). The link uses the host the admin interface is open on, so open it on that context's domain.
 
 Removing access to an app = removing the user from its group. **Deactivate** blocks every app at once.
+
+## Verified emails
+
+Apps get `email_verified: true` once the user followed an emailed link (invitation or "Forgot username or password?") sent to their current address. An admin-copied recovery link, a password set in the admin interface or a password change while signed in verify nothing, and changing the email goes back to `false` (a change of letter case does not).
+
+An account verified before this was recorded stays `false`. Either the user uses "Forgot username or password?", or you invite them again (`make invite`), or, if you know the mailbox is theirs, in **Directory › Users** open the user, **Edit**, and add to **Attributes** `email_verified_address: <their current email>`.
 
 ## Lost second factor
 

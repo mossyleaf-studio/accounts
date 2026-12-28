@@ -74,7 +74,7 @@ Userinfo (and ID token) claims, as observed locally:
 {
   "sub": "05017b12731d24a6d10cf9bac65724200ad3986da59b482a2e107055f8e7d7e5",
   "email": "ada@example.com",
-  "email_verified": false,
+  "email_verified": true,
   "name": "Ada Lovelace",
   "given_name": "Ada Lovelace",
   "preferred_username": "ada@example.com",
@@ -85,7 +85,7 @@ Userinfo (and ID token) claims, as observed locally:
 ```
 
 - `sub` is a hash of the user id and the install's identifier: stable, identical in every app, kept by a database restore (a brand-new install gives new values). Use it as the account key, not the email (users can change their email).
-- `email_verified` is always `false` with Authentik's default mapping, even though every account proved its email by choosing its password from an emailed link.
+- `email_verified` is `true` once the user followed an emailed link (invitation or "Forgot password") sent to their current address, letter case aside. It is `false` for an account that never did (created or given a password in the admin interface, the bootstrap admin, an admin-copied recovery link), and again after the email changes, until the new address follows an emailed link. See [the server README](deploy/README.md#verified-emails) for accounts from before.
 - `zoneinfo` comes from the user attribute `timezone` (set by `make invite`, editable in the admin user form); absent when unset.
 - MossyTrunk also receives `mossytrunk_workspace`, from the user attribute of the same name (`make invite … WORKSPACE="Atelier Mousse"`, editable in the admin user form): the workspace their first MossyTrunk sign-in joins. Absent when unset, and MossyTrunk then opens a workspace of their own.
 - A user outside the app's group gets Authentik's "Permission denied" page and the app never receives a code.
