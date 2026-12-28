@@ -6,7 +6,7 @@ Accounts are not self-service. The operator invites a person; the person chooses
 
 - `invite-command`: `verify invite EMAIL=.. NAME=.. [GROUPS="mossydew mossytrunk"] [CONTEXT=mossyleaf|injust|personal] [WORKSPACE=".."]` creates or updates the user, adds the groups, sends the email. Defaults: groups mossydew and mossytrunk for mossyleaf, injust for injust, none for personal; time zone Europe/Paris, language fr, link valid 7 days.
 - `unknown-group`: a group that does not exist stops the command with an error and sends nothing; so does an unknown context.
-- `re-invite`: inviting an existing address prints "already exists", keeps its groups, adds the new ones and sends a fresh link.
+- `re-invite`: inviting an existing address prints "already exists", keeps its groups, adds the new ones and sends a fresh link; the previous invitation and any admin-interface link stop working.
 - `attributes`: the user gets Time zone (`timezone`), language and, with WORKSPACE, the MossyTrunk workspace ("Workspace joined on the first sign-in").
 - `link-page`: the link opens "Choose a new password" showing the address with "Not you?" and a Continue button (confirmation step, so mail scanners cannot burn the link).
 - `first-password`: fields "New password" and "Repeat the password" (placeholders "At least 12 characters", "Same password again"), Continue.
@@ -15,7 +15,7 @@ Accounts are not self-service. The operator invites a person; the person chooses
 
 ## How to get to it (user POV)
 
-- Operator: `make invite` (here `verify invite`); the server README describes the admin-interface alternative.
+- Operator: `make invite` (here `verify invite`); the server README describes the admin-interface alternative, whose link does not verify the email.
 - Person: the button "Choisir mon mot de passe" in the email, or the plain link under it (path `/if/flow/mossyleaf-recovery/?flow_token=..`, on the brand's address).
 - The email and the page take the brand of the invitation context.
 
