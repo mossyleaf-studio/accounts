@@ -56,7 +56,11 @@ admin = User.objects.filter(is_active=True, groups__is_superuser=True).first()
 if admin is None:
     sys.exit("No active superuser to send the invitation as")
 stage = EmailStage.objects.get(name=f"{context}-invitation-email")
-FlowToken.objects.filter(identifier=f"{user.uid}-password-reset").delete()
+# Authentik keeps one token, and its key, for all the links made by the admin interface: only an
+# invitation renamed away from it proves that the address received it.
+admin_link = f"{user.uid}-password-reset"
+invitation = f"{user.uid}-invitation"
+FlowToken.objects.including_expired().filter(identifier__in=[admin_link, invitation]).delete()
 client = APIClient()
 client.force_authenticate(admin)
 response = client.post(
@@ -69,4 +73,5 @@ response = client.post(
 )
 if response.status_code != 204:
     sys.exit(f"Sending failed ({response.status_code}): {response.content.decode()}")
+FlowToken.objects.filter(identifier=admin_link).update(identifier=invitation)
 print(f"{brand.branding_title} invitation sent to {email} (valid {duration})")
