@@ -48,6 +48,7 @@ export default async ({ page, context, shot, url, mails, mailLink, mailView, acc
     sameLink('reset from the sign-in page', { link: buttonLink, textLink });
     await context.clearCookies();
     await page.goto(textLink);
+    await page.getByRole('button', { name: 'Continue' }).click();
     await page.locator('input[name="password"]').fill('text-link-password-1');
     await page.locator('input[name="password_repeat"]').fill('text-link-password-1');
     await page.getByRole('button', { name: 'Continue' }).click();
