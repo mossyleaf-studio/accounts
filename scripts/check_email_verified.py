@@ -3,6 +3,7 @@ import runpy
 from datetime import timedelta
 from urllib.parse import quote
 
+from django.core.exceptions import ValidationError
 from django.test import Client
 from django.utils.timezone import now
 
@@ -171,7 +172,7 @@ def reinvited(user):
     copied = admin_copy(user)
     try:
         make_invite(user, duration="nonsense")
-    except SystemExit:
+    except (SystemExit, ValidationError):
         pass
     else:
         raise AssertionError("an invitation with a wrong duration was sent")
