@@ -43,8 +43,6 @@ Fill `.env`:
 | `MOSSYDEW_CLIENT_SECRET` | `openssl rand -hex 32`, same value in MossyDew's `OIDC_CLIENT_SECRET` |
 | `MOSSYTRUNK_CLIENT_SECRET` | `openssl rand -hex 32`, same value in MossyTrunk's `OIDC_CLIENT_SECRET` |
 | `MOSSYLEAF_STUDIO_CLIENT_SECRET` | `openssl rand -hex 32`, same value in mossyleaf.studio's `OIDC_CLIENT_SECRET` |
-| `MUHMEAL_CLIENT_SECRET` | `openssl rand -hex 32`, same value in muhmeal's `OIDC_CLIENT_SECRET` |
-| `MUHMEAL_URL` | The app's public origin, without a trailing slash (its redirect URIs are built from it) |
 | `INJUST_CLIENT_SECRET` | `openssl rand -hex 32`, same value in injust's `OIDC_CLIENT_SECRET` |
 | `INJUST_URL` | The app's public origin, without a trailing slash (its redirect URIs are built from it) |
 | `INJUST_ACCOUNTS_DOMAIN` / `PERSONAL_ACCOUNTS_DOMAIN` | Sign-in host of the injust and personal contexts (default `accounts.injustmusic.com` / `accounts.duprat.cloud`) |
@@ -101,10 +99,10 @@ From a dev machine:
 ```bash
 make invite REMOTE=1 EMAIL=ada@example.com NAME="Ada Lovelace" GROUPS="mossydew mossytrunk" WORKSPACE="Atelier Mousse"
 make invite REMOTE=1 CONTEXT=injust EMAIL=ada@example.com NAME="Ada Lovelace"     # GROUPS defaults to injust
-make invite REMOTE=1 CONTEXT=personal EMAIL=ada@example.com NAME="Ada Lovelace"   # GROUPS defaults to muhmeal
+make invite REMOTE=1 CONTEXT=personal EMAIL=ada@example.com NAME="Ada Lovelace"   # no group: the personal context has no app
 ```
 
-`CONTEXT` (`mossyleaf` by default, `injust` or `personal`) picks the brand: the link points at that context's domain and the email has its look and sender. `GROUPS` defaults to the context's apps.
+`CONTEXT` (`mossyleaf` by default, `injust` or `personal`) picks the brand: the link points at that context's domain and the email has its look and sender. `GROUPS` defaults to the context's apps (`personal` has no app and no default group).
 
 `TIMEZONE` (default `Europe/Paris`, sent as the `zoneinfo` claim) and `LOCALE` (default `fr`, language of the email and of the account pages) are optional. `WORKSPACE` is the exact name of the MossyTrunk workspace the person joins on their first MossyTrunk sign-in (sent as the `mossytrunk_workspace` claim); without it they get a workspace of their own. It is only read on that first sign-in. Running it again for an existing email only adds the groups (and sets `WORKSPACE` when given) and sends a fresh link (the previous one stops working).
 

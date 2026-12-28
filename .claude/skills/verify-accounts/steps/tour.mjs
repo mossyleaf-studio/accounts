@@ -83,7 +83,7 @@ export default async ({ page, context, shot, url, mails, mailLink, mailView, sig
     await page.waitForURL(/\/if\/user\//);
     await visible('MossyDew');
     await visible('MossyTrunk');
-    if ((await page.getByText('muhmeal').count()) + (await page.getByText('Injust').count()) > 0) throw new Error('grace sees an app outside her groups');
+    if ((await page.getByText('Injust').count()) > 0) throw new Error('grace sees an app outside her groups');
     const launch = await page.getByRole('link', { name: /MossyTrunk/ }).first().getAttribute('href');
     console.log(`MossyTrunk tile leads to ${launch}`);
     if (!launch.startsWith('https://mossytrunk.mossyleaf.studio')) throw new Error('MossyTrunk tile does not lead to the production app');
@@ -145,16 +145,16 @@ export default async ({ page, context, shot, url, mails, mailLink, mailView, sig
 
     await signIn('personal', 'pam@example.com', PASSWORD);
     await page.waitForURL(/\/if\/user\//);
-    await visible('muhmeal');
+    await visible(/No Application available|Aucune application/i);
+    if ((await page.getByText(/^(MossyDew|MossyTrunk|Injust)$/).count()) > 0) throw new Error('pam sees an app tile');
     await shot('dashboard-personal-user');
-    if (!(await sentToApp(authorize('personal', 'muhmeal', 'http://localhost:8095/login/check')))?.startsWith('http://localhost:8095/login/check?code=')) throw new Error('personal user was not sent back to muhmeal');
     await signOut('personal');
 
     await signIn('mossyleaf', 'akadmin', 'admin-password');
     await page.waitForURL(/\/if\/user\//);
     await page.getByRole('link', { name: /Admin interface|Interface d'administration/ }).waitFor();
     await shot('dashboard-admin');
-    const admin = { 'identity/users': 'grace@example.com', 'identity/groups': 'mossytrunk', 'core/applications': 'muhmeal', 'core/brands': 'injust.localhost', 'flow/flows': 'mossyleaf-authentication' };
+    const admin = { 'identity/users': 'grace@example.com', 'identity/groups': 'mossytrunk', 'core/applications': 'MossyTrunk', 'core/brands': 'injust.localhost', 'flow/flows': 'mossyleaf-authentication' };
     for (const [section, text] of Object.entries(admin)) {
         await page.goto(url('mossyleaf', `/if/admin/#/${section}`));
         await visible(text);

@@ -4,7 +4,7 @@ Accounts are not self-service. The operator invites a person; the person chooses
 
 ## Sub-features
 
-- `invite-command`: `verify invite EMAIL=.. NAME=.. [GROUPS="mossydew mossytrunk"] [CONTEXT=mossyleaf|injust|personal] [WORKSPACE=".."]` creates or updates the user, adds the groups, sends the email. Defaults: groups mossydew and mossytrunk for mossyleaf, injust for injust, muhmeal for personal; time zone Europe/Paris, language fr, link valid 7 days.
+- `invite-command`: `verify invite EMAIL=.. NAME=.. [GROUPS="mossydew mossytrunk"] [CONTEXT=mossyleaf|injust|personal] [WORKSPACE=".."]` creates or updates the user, adds the groups, sends the email. Defaults: groups mossydew and mossytrunk for mossyleaf, injust for injust, none for personal; time zone Europe/Paris, language fr, link valid 7 days.
 - `unknown-group`: a group that does not exist stops the command with an error and sends nothing; so does an unknown context.
 - `re-invite`: inviting an existing address prints "already exists", keeps its groups, adds the new ones and sends a fresh link.
 - `attributes`: the user gets Time zone (`timezone`), language and, with WORKSPACE, the MossyTrunk workspace ("Workspace joined on the first sign-in").

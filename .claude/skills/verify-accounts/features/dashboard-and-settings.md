@@ -4,9 +4,9 @@ What a signed-in person sees: the apps their groups open, and their own account 
 
 ## Sub-features
 
-- `dashboard`: "Application Dashboard" with one tile per app the user may open: MossyDew, MossyTrunk, "mossyleaf.studio admin", muhmeal, Injust.
-- `tiles-by-group`: a tile shows only for a user in the app's group (mossydew, mossytrunk, mossyleaf-studio, muhmeal, injust); other tiles are absent, not greyed.
-- `tile-link`: a tile leads to the production address (`https://mossydew.mossyleaf.studio/`, `https://mossytrunk.mossyleaf.studio/`, `https://mossyleaf.studio/admin/`, muhmeal and Injust addresses from the server settings).
+- `dashboard`: "Application Dashboard" with one tile per app the user may open: MossyDew, MossyTrunk, "mossyleaf.studio admin", Injust, GlitchTip.
+- `tiles-by-group`: a tile shows only for a user in the app's group (mossydew, mossytrunk, mossyleaf-studio, injust, authentik Admins); other tiles are absent, not greyed.
+- `tile-link`: a tile leads to the production address (`https://mossydew.mossyleaf.studio/`, `https://mossytrunk.mossyleaf.studio/`, `https://mossyleaf.studio/admin/`, Injust and GlitchTip addresses from the server settings).
 - `tile-menu`: the three dots show the app's publisher ("mossyleaf") and description ("Orders, stock and accounting for a small business").
 - `search`: box "Search for an application by name" filters the tiles.
 - `list-view`: icon next to the search switches between tiles and a list.
@@ -34,7 +34,7 @@ Preconditions:
 
 - Stack healthy (`verify doctor` ok), `verify seed` run on this fresh stack: it invited `dash@example.com` (groups mossydew and mossytrunk, workspace "Atelier Mousse"). The journey accepts the invitation (password `dash-pass-1234`) and then changes the password to `dash-changed-5678`, so it runs once per stack.
 
-- **Open the dashboard.** `await acceptInvitation('mossyleaf', 'dash@example.com', 'dash-pass-1234')`. The tiles MossyDew and MossyTrunk show; "muhmeal" and "Injust" are absent. `await page.getByRole('link', { name: /MossyTrunk/ }).first().getAttribute('href')` starts with `https://mossytrunk.mossyleaf.studio` (never click it).
+- **Open the dashboard.** `await acceptInvitation('mossyleaf', 'dash@example.com', 'dash-pass-1234')`. The tiles MossyDew and MossyTrunk show; "Injust" is absent. `await page.getByRole('link', { name: /MossyTrunk/ }).first().getAttribute('href')` starts with `https://mossytrunk.mossyleaf.studio` (never click it).
 - **Search.** `await page.getByPlaceholder(/Search for an application|Rechercher une application/).fill('Trunk')`. The MossyDew tile disappears.
 - **Settings tabs.** `await page.goto(url('mossyleaf', '/if/user/#/settings'))`, click each of "Détails de l'utilisateur", "Sessions", "Approbation", "Identifiants", "Services connectés" and `shot` once the network is idle.
 - **Change password.** On the details tab, `await page.getByRole('link', { name: /Changer le mot de passe|Change password/ }).click()`, fill `input[name="password"]` and `input[name="password_repeat"]` with `dash-changed-5678`, Continue. Back on `/if/user/`.

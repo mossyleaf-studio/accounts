@@ -1,6 +1,6 @@
 # mossyleaf accounts
 
-Single sign-on for three contexts, each on its own domain: the mossyleaf apps at **https://accounts.mossyleaf.studio**, Injust at **https://accounts.injustmusic.com** and the personal apps at **https://accounts.duprat.cloud**. A self-hosted [Authentik](https://goauthentik.io) where the apps are OpenID Connect clients. One account per person, one group per app, no public sign-up.
+Single sign-on for three contexts, each on its own domain: the mossyleaf apps at **https://accounts.mossyleaf.studio**, Injust at **https://accounts.injustmusic.com** and the personal context (no app for now) at **https://accounts.duprat.cloud**. A self-hosted [Authentik](https://goauthentik.io) where the apps are OpenID Connect clients. One account per person, one group per app, no public sign-up.
 
 Everything is configuration: the image `docker.io/injust/mossyleaf-accounts` is Authentik's official image with this repository's blueprints, email templates and branding copied in. The blueprints declare the groups, OIDC providers, applications, access bindings, flows and brand, so a fresh install is ready on its first start, and updating the server is pulling a newer tag.
 
@@ -11,7 +11,7 @@ Everything is configuration: the image `docker.io/injust/mossyleaf-accounts` is 
 | `compose.override.yaml` | Local only: mounts `blueprints/`, `templates/` and `branding/` over the image's copies, so edits need no rebuild |
 | `.github/workflows/ci.yml` | On every pull request: builds the image, starts it on a fresh stack, runs `make check`, keeps the sign-in screenshots (its `gate` job is the check `main` requires); on a `v*` tag it builds the image and publishes it to Docker Hub |
 | `blueprints/mossyleaf-accounts.yaml` | Sign-in, recovery and password-change flows, invitation and recovery emails per context, password policy, the three brands |
-| `blueprints/mossyleaf-apps.yaml` | Groups, OIDC providers and applications of the five apps (`mossydew`, `mossytrunk`, `mossyleaf-studio`, `muhmeal`, `injust`), group bindings, `zoneinfo` and `mossytrunk_workspace` claims |
+| `blueprints/mossyleaf-apps.yaml` | Groups, OIDC providers and applications of the five apps (`mossydew`, `mossytrunk`, `mossyleaf-studio`, `injust`, `glitchtip`), group bindings, `zoneinfo` and `mossytrunk_workspace` claims |
 | `branding/` | mossyleaf's logo, favicon, background, `branding.css` (the brand's custom CSS) and self-hosted fonts, served at `/static/dist/custom/`; `injust/` and `personal/` hold the other two brands |
 | `templates/email/` | Invitation and password-reset emails per context, `mossyleaf-*`, `injust-*`, `personal-*` (HTML + text, French or English from the user's locale) |
 | `scripts/invite.py` | Creates or updates a user, adds groups and emails the invitation (run by `make invite`) |
@@ -23,7 +23,7 @@ Everything is configuration: the image `docker.io/injust/mossyleaf-accounts` is 
 |---|---|---|---|---|
 | `mossyleaf` (default brand) | `accounts.mossyleaf.studio` | MossyDew, MossyTrunk, mossyleaf.studio admin | herbarium sheet on moss | `AUTHENTIK_EMAIL__FROM` |
 | `injust` | `accounts.injustmusic.com` | Injust | black, red, Anton | `INJUST_EMAIL_FROM` |
-| `personal` | `accounts.duprat.cloud` | muhmeal | light, slate blue | `PERSONAL_EMAIL_FROM` |
+| `personal` | `accounts.duprat.cloud` | none (no app, no default group) | light, slate blue | `PERSONAL_EMAIL_FROM` |
 
 One Authentik, one user pool: a context is a brand (domain, logo, CSS, emails) chosen from the request's host. Sessions are per domain, so signing in on one context does not sign you in on another. The flows are shared; the recovery flow picks its email stage from the brand's `context` attribute (evaluated at run time: Authentik caches one plan per flow, whatever the host). An app belongs to a context by the domain it points at: its issuer and endpoints follow the host, and `sub` is the same on every domain. A user's dashboard lists every app their groups allow, whichever domain it is opened on.
 
@@ -48,15 +48,15 @@ Local client secrets: `mossydew-local-secret` and `mossytrunk-local-secret` (ove
 
 ## Contract with the apps
 
-| | MossyDew | MossyTrunk | muhmeal | injust | GlitchTip |
-|---|---|---|---|---|---|
-| `client_id` | `mossydew` | `mossytrunk` | `muhmeal` | `injust` | `glitchtip` |
-| `client_secret` | `MOSSYDEW_CLIENT_SECRET` | `MOSSYTRUNK_CLIENT_SECRET` | `MUHMEAL_CLIENT_SECRET` | `INJUST_CLIENT_SECRET` | `GLITCHTIP_CLIENT_SECRET` |
-| Redirect URIs (strict) | `https://mossydew.mossyleaf.studio/login/check`, `http://localhost:8090/login/check` | `https://mossytrunk.mossyleaf.studio/login/check`, `http://localhost:8080/login/check` | `$MUHMEAL_URL/login/check` | `$INJUST_URL/login/check` | `$GLITCHTIP_URL/accounts/oidc/mossyleaf/login/callback/`, `$GLITCHTIP_ALT_URL/accounts/oidc/mossyleaf/login/callback/` |
-| Post-logout redirect URIs (strict) | `https://mossydew.mossyleaf.studio/`, `http://localhost:8090/` | `https://mossytrunk.mossyleaf.studio/`, `http://localhost:8080/` | `$MUHMEAL_URL/` | `$INJUST_URL/` | none |
-| Group allowed to sign in | `mossydew` | `mossytrunk` | `muhmeal` | `injust` | `authentik Admins` |
+| | MossyDew | MossyTrunk | injust | GlitchTip |
+|---|---|---|---|---|
+| `client_id` | `mossydew` | `mossytrunk` | `injust` | `glitchtip` |
+| `client_secret` | `MOSSYDEW_CLIENT_SECRET` | `MOSSYTRUNK_CLIENT_SECRET` | `INJUST_CLIENT_SECRET` | `GLITCHTIP_CLIENT_SECRET` |
+| Redirect URIs (strict) | `https://mossydew.mossyleaf.studio/login/check`, `http://localhost:8090/login/check` | `https://mossytrunk.mossyleaf.studio/login/check`, `http://localhost:8080/login/check` | `$INJUST_URL/login/check` | `$GLITCHTIP_URL/accounts/oidc/mossyleaf/login/callback/`, `$GLITCHTIP_ALT_URL/accounts/oidc/mossyleaf/login/callback/` |
+| Post-logout redirect URIs (strict) | `https://mossydew.mossyleaf.studio/`, `http://localhost:8090/` | `https://mossytrunk.mossyleaf.studio/`, `http://localhost:8080/` | `$INJUST_URL/` | none |
+| Group allowed to sign in | `mossydew` | `mossytrunk` | `injust` | `authentik Admins` |
 
-Endpoints (`<slug>` = the `client_id`; host = the app's context domain, `accounts.mossyleaf.studio` below, `accounts.injustmusic.com` for injust, `accounts.duprat.cloud` for muhmeal; locally `http://localhost:9000`, `http://injust.localhost:9000`, `http://personal.localhost:9000`):
+Endpoints (`<slug>` = the `client_id`; host = the app's context domain, `accounts.mossyleaf.studio` below, `accounts.injustmusic.com` for injust; locally `http://localhost:9000`, `http://injust.localhost:9000`, `http://personal.localhost:9000`):
 
 - Discovery: `https://accounts.mossyleaf.studio/application/o/<slug>/.well-known/openid-configuration`
 - Issuer: `https://accounts.mossyleaf.studio/application/o/<slug>/`

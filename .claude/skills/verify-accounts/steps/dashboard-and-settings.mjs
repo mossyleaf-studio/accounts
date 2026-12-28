@@ -8,7 +8,7 @@ export default async ({ page, shot, url, signIn, acceptInvitation, signOut, user
     await page.getByText('MossyDew').first().waitFor();
     const before = await userByEmail(email);
     await page.getByText('MossyTrunk').first().waitFor();
-    if ((await page.getByText('muhmeal').count()) + (await page.getByText('Injust').count()) > 0) throw new Error('the user sees an app outside their groups');
+    if ((await page.getByText('Injust').count()) > 0) throw new Error('the user sees an app outside their groups');
     const launch = await page.getByRole('link', { name: /MossyTrunk/ }).first().getAttribute('href');
     if (!launch.startsWith('https://mossytrunk.mossyleaf.studio')) throw new Error(`MossyTrunk tile leads to ${launch}`);
     await shot('dashboard');

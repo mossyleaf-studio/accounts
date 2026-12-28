@@ -12,7 +12,7 @@ export default async ({ page, shot, url, acceptInvitation, appRedirects, userByE
 
     await acceptInvitation('mossyleaf', email, 'apps-pass-1234');
     await page.getByText('MossyDew').first().waitFor();
-    const tiles = await page.getByText(/^(MossyDew|MossyTrunk|muhmeal|Injust)$/).allInnerTexts();
+    const tiles = await page.getByText(/^(MossyDew|MossyTrunk|Injust)$/).allInnerTexts();
     if (tiles.join() !== 'MossyDew') throw new Error(`tiles: ${tiles}`);
     await shot('library');
 
