@@ -98,10 +98,11 @@ def make_invite(user, context="mossyleaf", duration="days=7"):
 
 
 def forgot_password(user):
+    before = list(FlowToken.objects.filter(user=user).values_list("key", flat=True))
     client = Client()
     step(client, EXECUTOR)
     step(client, EXECUTOR, {"component": "ak-stage-identification", "uid_field": User.objects.get(pk=user.pk).email})
-    return key_of(user, identifier__startswith="ak-email-stage")
+    return FlowToken.objects.filter(user=user).exclude(key__in=before).get().key
 
 
 def alive(key):
