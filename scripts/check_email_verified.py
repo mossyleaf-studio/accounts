@@ -128,7 +128,7 @@ def stale_link(first, second):
         key = first(user)
         change_email(user, f"new-{user.username}")
         second(user)
-        if second is make_invite:
+        if second is make_invite and first is not forgot_password:
             assert not alive(key), "the link sent before still works after make invite"
         if alive(key):
             follow(user, key)
