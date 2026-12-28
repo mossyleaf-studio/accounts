@@ -284,11 +284,39 @@ entries:
       target: !KeyOf recovery-flow
       stage: !KeyOf password-prompt
       order: 30
+  # The address comes from the token's own plan: the session can replace the plan context.
+  # An emailed token is the only kind that is not revoked on use.
+  - model: authentik_policies_expression.expressionpolicy
+    id: record-verified-email
+    identifiers:
+      name: mossyleaf-record-verified-email
+    attrs:
+      expression: |
+        try:
+            plan = request.context["flow_plan"]
+            token = plan.context.get("is_restored")
+            if token and not token.revoke_on_execution and token.user_id == plan.context["pending_user"].pk:
+                mailed = token.plan.context["pending_user"].email
+                plan.context["prompt_data"]["attributes.email_verified_address"] = mailed
+        except Exception as exc:
+            ak_logger.warning("could not record the verified email", exc=exc)
+        return True
   - model: authentik_flows.flowstagebinding
+    id: recovery-user-write-binding
     identifiers:
       target: !KeyOf recovery-flow
       stage: !KeyOf user-write
       order: 40
+    attrs:
+      evaluate_on_plan: false
+      re_evaluate_policies: true
+  - model: authentik_policies.policybinding
+    identifiers:
+      target: !KeyOf recovery-user-write-binding
+      policy: !KeyOf record-verified-email
+      order: 0
+    attrs:
+      failure_result: true
   - model: authentik_flows.flowstagebinding
     identifiers:
       target: !KeyOf recovery-flow

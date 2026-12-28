@@ -9,7 +9,7 @@ Five apps sign in through this server with OpenID Connect (authorization code, P
 - `denied`: a user outside the group gets "Permission denied", "Request has been denied.", "Go home", and the app never receives a code.
 - `redirect-uris`: only the registered ones work (production host and the local one): MossyDew `http://localhost:8090/login/check`, MossyTrunk `http://localhost:8080/login/check`, Injust from `INJUST_URL` (8098); logout returns to `/` on the same hosts.
 - `token`: the code is exchanged at `/application/o/token/` with the client id and secret (`<app>-local-secret`).
-- `userinfo`: claims `sub`, `email`, `name`, `preferred_username`, `groups`, `zoneinfo` (from the user's time zone) and, for MossyTrunk, `mossytrunk_workspace`.
+- `userinfo`: claims `sub`, `email`, `email_verified` (true only once the current address received a followed invitation or reset link), `name`, `preferred_username`, `groups`, `zoneinfo` (from the user's time zone) and, for MossyTrunk, `mossytrunk_workspace`.
 - `end-session`: `/application/o/<app>/end-session/?id_token_hint=..&post_logout_redirect_uri=..` signs the user out and sends the browser back to the app.
 - `discovery`: `/application/o/<app>/.well-known/openid-configuration` for each app, with the issuer for the brand's address.
 - `brand-per-app`: Injust signs in on its own brand's address (`injust.localhost`); the others on the default one.
@@ -30,12 +30,12 @@ Preconditions:
 - **Denied.** `await page.goto(url('mossyleaf', '/application/o/authorize/?response_type=code&client_id=mossytrunk&redirect_uri=' + encodeURIComponent('http://localhost:8080/login/check') + '&scope=openid%20email%20profile'))`. "Permission denied" and the link "Go home" show, and `appRedirects` gets no entry.
 - **Allowed.** The same URL with `client_id=mossydew` and `redirect_uri=http://localhost:8090/login/check`. The browser tries `http://localhost:8090/login/check?code=..&state=..`, blocked by the harness: that failed request is the entry in `appRedirects`.
 - **Token and userinfo.** From a page on `/if/user/`, `fetch('/application/o/token/', { method: 'POST', body: new URLSearchParams({ grant_type: 'authorization_code', code, redirect_uri, client_id: 'mossydew', client_secret: 'mossydew-local-secret' }) })`, then `fetch('/application/o/userinfo/', { headers: { Authorization: 'Bearer ..' } })`.
-- **Proof.** `verify run .claude/skills/verify-accounts/steps/app-access.mjs` saves shots `library`, `denied-mossytrunk`, `allowed-mossydew` and prints `proof: userinfo {"email":"apps@example.com","groups":["mossydew"],"zoneinfo":"Europe/Paris"}, sub <sub>, stored pk <pk> uid <uid>` (the claims from the userinfo endpoint; `sub` equals the `uid` the admin API gives for that user, read with `userByEmail`) and `proof: MossyTrunk denied, MossyDew code redirect to http://localhost:8090/login/check`. `verify tour` adds the MossyTrunk claim `mossytrunk_workspace` "Atelier Mousse", the end-session return to `http://localhost:8080/`, the Injust redirect, and the empty dashboard of a user in no group.
+- **Proof.** `verify run .claude/skills/verify-accounts/steps/app-access.mjs` saves shots `library`, `denied-mossytrunk`, `allowed-mossydew` and prints `proof: userinfo {"email":"apps@example.com","email_verified":true,"groups":["mossydew"],"zoneinfo":"Europe/Paris"}, sub <sub>, stored pk <pk> uid <uid>` (the claims from the userinfo endpoint; `sub` equals the `uid` the admin API gives for that user, read with `userByEmail`) and `proof: MossyTrunk denied, MossyDew code redirect to http://localhost:8090/login/check`. `verify tour` adds the MossyTrunk claim `mossytrunk_workspace` "Atelier Mousse", the end-session return to `http://localhost:8080/`, the Injust redirect, and the empty dashboard of a user in no group.
 
 ## Gotchas
 
 - Fetch tokens from the browser page, not from Node: a different host changes the token issuer and end-session then shows a blank page.
 - The browser never reaches the apps; the failed navigation to the blocked port is the proof the redirect happened, and its URL is in `appRedirects`.
 - Navigate to `about:blank` before the next page after a blocked app redirect.
-- `email_verified` is always false; the user key is `sub`, not the email.
+- `email_verified` is true when the user attribute `email_verified_address` equals the email (letter case ignored), set by following an emailed link; an admin-copied link or a password set in the admin interface leaves it false. The user key is `sub`, not the email.
 - Only the tour covers `mossytrunk_workspace`, end-session and the Injust brand. Not driven at all: `mossyleaf-studio` (admin tile and client), refresh tokens (`offline_access`), a wrong client secret, a redirect URI that is not registered.

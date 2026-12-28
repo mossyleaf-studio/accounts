@@ -112,6 +112,12 @@ From the admin interface: **Directory › Users › Create** (username = email, 
 
 Removing access to an app = removing the user from its group. **Deactivate** blocks every app at once.
 
+## Verified emails
+
+Apps get `email_verified: true` once the user followed an emailed link (invitation or "Forgot username or password?") sent to their current address. An admin-copied recovery link, a password set in the admin interface or a password change while signed in verify nothing, and changing the email goes back to `false` (a change of letter case does not).
+
+An account verified before this was recorded stays `false`. Either the user uses "Forgot username or password?", or you invite them again (`make invite`), or, if you know the mailbox is theirs, in **Directory › Users** open the user, **Edit**, and add to **Attributes** `email_verified_address: <their current email>`.
+
 ## Lost second factor
 
 A password reset asks for the second factor of a user who has one, so the mailbox alone does not open the account. Someone who lost both their password and their device comes to an admin. Make sure of who they are by another way than email, then, in the admin interface: **Directory › Users**, open the user, **MFA Authenticators**, delete the lost device. "Forgot username or password?" then works for them again.
