@@ -12,6 +12,7 @@ Accounts are not self-service. The operator invites a person; the person chooses
 - `first-password`: fields "New password" and "Repeat the password" (placeholders "At least 12 characters", "Same password again"), Continue.
 - `signed-in`: the user lands signed in on the Application Dashboard.
 - `link-single-use`: a used or expired link restarts the flow at "Email".
+- `deactivated`: `invite` for a deactivated account exits non-zero ("is deactivated: an admin must activate it first"), sends and changes nothing; a link sent before ends on the access-denied screen after the password and the account stays deactivated (`make check` covers both).
 
 ## How to get to it (user POV)
 

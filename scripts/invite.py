@@ -30,6 +30,8 @@ for group_name in group_names:
     groups.append(group)
 
 user = User.objects.filter(email__iexact=email).first()
+if user is not None and not user.is_active:
+    sys.exit(f"{email} is deactivated: an admin must activate it first, nothing sent")
 if user is None:
     user = User(username=email, email=email, name=name, is_active=True)
     user.set_unusable_password()

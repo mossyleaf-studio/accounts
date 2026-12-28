@@ -123,7 +123,7 @@ entries:
       subject: Nouveau mot de passe mossyleaf · Reset your mossyleaf password
       template: email/mossyleaf-password-reset.html
       token_expiry: minutes=30
-      activate_user_on_success: true
+      activate_user_on_success: false
   - model: authentik_stages_email.emailstage
     id: invitation-email
     identifiers:
@@ -133,7 +133,7 @@ entries:
       subject: Votre compte mossyleaf · Your mossyleaf account
       template: email/mossyleaf-invitation.html
       token_expiry: days=7
-      activate_user_on_success: true
+      activate_user_on_success: false
 
   # injust and personal send from their own address: the global settings only have one sender.
   - model: authentik_stages_email.emailstage
@@ -152,7 +152,7 @@ entries:
       subject: Nouveau mot de passe Injust · Reset your Injust password
       template: email/injust-password-reset.html
       token_expiry: minutes=30
-      activate_user_on_success: true
+      activate_user_on_success: false
   - model: authentik_stages_email.emailstage
     id: injust-invitation-email
     identifiers:

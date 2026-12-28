@@ -53,7 +53,7 @@ print('RECOVERY', stages.index('mossyleaf-mfa') < stages.index('mossyleaf-passwo
 echo "  recovery: second factor before the new password"
 
 verified=$(docker compose exec -T -e CHECK_HOST="localhost:$PORT" worker ak shell < scripts/check_email_verified.py 2>&1) || true
-printf '%s\n' "$verified" | grep -q '^EMAIL_VERIFIED OK' || { printf '%s\n' "$verified" | tail -30 >&2; fail "email_verified does not follow the emailed links"; }
+printf '%s\n' "$verified" | grep -q '^EMAIL_VERIFIED OK' || { printf '%s\n' "$verified" | tail -30 >&2; fail "the emailed links do not behave as expected"; }
 echo "  email_verified: true after an emailed link, false otherwise"
 
 page=$(curl -sf "$BASE/if/flow/mossyleaf-authentication/") || fail "sign-in page not served"

@@ -6,6 +6,7 @@ For the operator: Authentik's admin, signed in as `akadmin`. Everything the repo
 
 - `users`: Directory, Users: search, New User, Refresh, Revoke Sessions, Delete, per-user edit and Impersonate; Last login column.
 - `user-form`: "Edit Internal User": Username, Display name, user type, then custom fields "Time zone (IANA, e.g. Europe/Paris)" (group Settings) and "Workspace joined on the first sign-in (exact name; empty = a workspace of their own)" (group MossyTrunk), Save Changes.
+- `deactivate`: per-user Deactivate / Activate; a deactivated account stays off whatever emailed link is followed, including the admin's own Recovery links.
 - `groups`: Directory, Groups: mossydew, mossytrunk, mossyleaf-studio, injust.
 - `applications`: Applications: MossyDew, MossyTrunk, mossyleaf.studio admin, Injust, GlitchTip, each with its group binding.
 - `brands`: Customization or System, Brands: mossyleaf (localhost), Injust (injust.localhost), duprat.cloud (personal.localhost) with logo, favicon, CSS.

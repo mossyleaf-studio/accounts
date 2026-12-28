@@ -13,6 +13,7 @@ One flow, `mossyleaf-recovery` (title "Choose a new password"), serves forgotten
 - `choose-password`: Continue on the confirmation, then "New password" and "Repeat the password".
 - `rules`: at least 12 characters ("Use at least 12 characters."), both fields equal; no other rule.
 - `signed-in`: after the new password the user is signed in on the dashboard.
+- `deactivated`: a deactivated account gets the same screens and email, but the new password ends on the access-denied screen of the brand, with no session; it stays deactivated until an admin activates it (`make check`).
 - `change-password`: user settings, User details, "Change password" button, flow "Change your password" with the same two fields and rule, back to the settings.
 
 ## How to get to it (user POV)

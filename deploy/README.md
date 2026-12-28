@@ -110,7 +110,7 @@ On the server (the script is in the image): `docker compose exec -T -e INVITE_EM
 
 From the admin interface: **Directory › Users › Create** (username = email, name, email), open the user, **Groups › Add to existing group**, then **Recovery › Email recovery link** and pick the `<context>-invitation-email` stage (`mossyleaf`, `injust` or `personal`). The link uses the host the admin interface is open on, so open it on that context's domain. It lets the user choose a password but [verifies nothing](#verified-emails), whatever the stage: they get verified with "Forgot username or password?", or if you invite them with `make invite` instead.
 
-Removing access to an app = removing the user from its group. **Deactivate** blocks every app at once.
+Removing access to an app = removing the user from its group. **Deactivate** blocks every app at once, and holds until an admin activates the account again. No emailed link undoes it: the person can still receive a "Forgot username or password?" email and choose a password, but is then refused. `make invite` refuses a deactivated account and sends and changes nothing: activate it first, then invite again.
 
 ## Verified emails
 
