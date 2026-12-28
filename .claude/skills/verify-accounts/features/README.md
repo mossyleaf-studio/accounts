@@ -7,8 +7,8 @@ Every thing a person sees or does on mossyleaf accounts, with how to reach it. R
 - Stack up (`verify up`), `verify doctor` ok. Only `akadmin` / `admin-password` exists; `verify tour` (or `verify invite`) creates the others.
 - Browser addresses: `http://localhost:21050` (mossyleaf), `http://injust.localhost:21050` (Injust), `http://personal.localhost:21050` (duprat.cloud). Emails: `http://localhost:21051`.
 - `verify seed` invites the users the journeys use (`ada`, `signin`, `dash`, `adm`, `pass`, `apps`, `mail-a`, `mail-b`, `mail-c`, all `@example.com`); each journey accepts its own invitation, so run `verify seed` once on a fresh stack and run each journey once (`verify down` then `verify up` and `verify seed` to start over; `VERIFY_EMAIL` overrides the user of `invitation` and `password`, after `verify invite` for a new address).
-- Tour users (password `tour-password-1234` after accepting the invitation): `grace@example.com` (groups mossydew and mossytrunk, workspace "Atelier Mousse", mossyleaf brand), `inge@example.com` (group injust, Injust brand), `pam@example.com` (group muhmeal, duprat.cloud brand). `invitation.mjs` uses `ada@example.com` (group mossydew).
-- Apps (group -> client id): mossydew -> `mossydew`, mossytrunk -> `mossytrunk`, mossyleaf-studio -> `mossyleaf-studio`, muhmeal -> `muhmeal`, injust -> `injust`.
+- Tour users (password `tour-password-1234` after accepting the invitation): `grace@example.com` (groups mossydew and mossytrunk, workspace "Atelier Mousse", mossyleaf brand), `inge@example.com` (group injust, Injust brand), `pam@example.com` (no group, duprat.cloud brand). `invitation.mjs` uses `ada@example.com` (group mossydew).
+- Apps (group -> client id): mossydew -> `mossydew`, mossytrunk -> `mossytrunk`, mossyleaf-studio -> `mossyleaf-studio`, injust -> `injust`, authentik Admins -> `glitchtip`.
 
 ## Driving conventions
 
@@ -16,7 +16,7 @@ Every thing a person sees or does on mossyleaf accounts, with how to reach it. R
 - Prefer ARIA roles and the visible English labels (`getByRole`, `getByText`, `getByPlaceholder`); Authentik's pages use shadow DOM, so the fields are `input[name="uidField"]`, `input[name="password"]` and `input[name="password_repeat"]`. Wait for an element or a URL, never a fixed sleep.
 - Every command in a recipe is literal: the Playwright call goes into a steps file as written, and `verify mail` and the stored-state reads run as written.
 - Each feature has its journey `steps/<feature>.mjs`: `verify run .claude/skills/verify-accounts/steps/<feature>.mjs`. Helpers from `drive.mjs`: `signIn`, `acceptInvitation(brand, email, password)`, `signOut(brand)`, `mailLink`, `mailView`, `mails`, `url`, `shot`, `appRedirects`, `adminApi(path)` (GET on `/api/v3` as `akadmin`) and `userByEmail(email)` (the user row from the admin API: `last_login`, `password_change_date`, `groups_obj`, `attributes`).
-- Never click an app tile or let the browser reach an app: tiles lead to production hosts. The harness blocks `localhost:8080/8090/8095/8098`.
+- Never click an app tile or let the browser reach an app: tiles lead to production hosts. The harness blocks `localhost:8080/8090/8098`.
 - Read data that moves with today (links, timestamps, tokens) from the page, Mailpit or the admin API, never hard-code it.
 
 ## Proof and skip reporting

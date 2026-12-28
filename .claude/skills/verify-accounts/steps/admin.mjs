@@ -7,7 +7,7 @@ export default async ({ page, shot, url, signIn, userByEmail }) => {
     await page.getByRole('link', { name: /Admin interface|Interface d'administration/ }).waitFor();
     await shot('dashboard-admin');
 
-    const sections = { 'identity/users': target, 'identity/groups': 'mossytrunk', 'core/applications': 'muhmeal', 'core/brands': 'injust.localhost', 'flow/flows': 'mossyleaf-authentication' };
+    const sections = { 'identity/users': target, 'identity/groups': 'mossytrunk', 'core/applications': 'MossyTrunk', 'core/brands': 'injust.localhost', 'flow/flows': 'mossyleaf-authentication' };
     for (const [section, text] of Object.entries(sections)) {
         await page.goto(url('mossyleaf', `/if/admin/#/${section}`));
         await visible(text);

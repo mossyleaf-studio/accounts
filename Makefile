@@ -16,7 +16,6 @@ NAME ?=
 CONTEXT ?= mossyleaf
 GROUPS_mossyleaf = mossydew mossytrunk
 GROUPS_injust = injust
-GROUPS_personal = muhmeal
 GROUPS ?= $(GROUPS_$(CONTEXT))
 TIMEZONE ?= Europe/Paris
 LOCALE ?= fr

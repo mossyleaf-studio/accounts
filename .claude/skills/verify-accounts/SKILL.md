@@ -53,7 +53,7 @@ export default async ({ page, shot, url, mailLink, signIn }) => {
 - `acceptInvitation(brand, email, password)`: opens the invitation, Continue, the password twice, Continue, waits for `/if/user/`. `signOut(brand)`: the invalidation flow, waits for the sign-in URL.
 - `adminApi(path)`: GET on `/api/v3<path>` as `akadmin` (a second browser context). `userByEmail(email)`: that user's row (`last_login`, `password_change_date`, `groups_obj`, `attributes`, `uid`). `mailView(id)`: the Mailpit page that renders it. `mails(to)`: all messages.
 - `shot(name)`: viewport screenshot, path printed.
-- `appRedirects`: the browser never reaches an app. Ports 8080, 8090, 8095 and 8098 (the apps' local redirect URIs) resolve to nothing, and the URL the redirect tried to open (with its `code=`) is appended here. Never click an app tile: they lead to production hosts.
+- `appRedirects`: the browser never reaches an app. Ports 8080, 8090 and 8098 (the apps' local redirect URIs) resolve to nothing, and the URL the redirect tried to open (with its `code=`) is appended here. Never click an app tile: they lead to production hosts.
 - Users created by `invite` have no password. Open their invitation link, press Continue, type a password of at least 12 characters twice (fields `password`, `password_repeat`), Continue.
 - Sign out with `page.goto(url(brand, '/flows/-/default/invalidation/'))` then wait for the sign-in URL. Navigate to `about:blank` first after a blocked app redirect. Never clear cookies while a page is still loading: Authentik answers 500 (CSRF).
 - Authentik's pages use shadow DOM: `innerText` of `body` is empty; use roles, text and the `shot` screenshots.
@@ -76,5 +76,5 @@ Screenshots and `log.txt` (HTTP 5xx, page errors, OK or the failure) go to `.cla
 
 - Fresh databases have only `akadmin`. Users, passwords and emails are created by your run.
 - A user's language (set to French by `invite`) shows on the sign-in page after the first sign-in on that browser: button "Se connecter". Use `signIn`, not the button label.
-- The tile launch URLs, the invitation texts and the OpenID redirect URIs reference production hosts or `localhost:8080/8090/8095/8098`. The stack never contacts them.
+- The tile launch URLs, the invitation texts and the OpenID redirect URIs reference production hosts or `localhost:8080/8090/8098`. The stack never contacts them.
 - The browser logs show Authentik's HTTP 5xx only; 4xx and console noise are expected.
