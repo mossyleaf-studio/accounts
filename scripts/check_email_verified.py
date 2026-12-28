@@ -106,7 +106,7 @@ def forgot_password(user):
 
 
 def alive(key):
-    return FlowToken.objects.filter(key=key).exists()
+    return FlowToken.objects.including_expired().filter(key=key).exists()
 
 
 def check_user(name, run):

@@ -60,7 +60,7 @@ stage = EmailStage.objects.get(name=f"{context}-invitation-email")
 # invitation renamed away from it proves that the address received it.
 admin_link = f"{user.uid}-password-reset"
 invitation = f"{user.uid}-invitation"
-FlowToken.objects.filter(identifier__in=[admin_link, invitation]).delete()
+FlowToken.objects.including_expired().filter(identifier__in=[admin_link, invitation]).delete()
 client = APIClient()
 client.force_authenticate(admin)
 response = client.post(
