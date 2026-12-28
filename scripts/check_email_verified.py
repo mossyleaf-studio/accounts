@@ -132,6 +132,8 @@ def stale_link(first, second):
             assert not alive(key), "the link sent before still works after make invite"
         if alive(key):
             follow(user, key)
+        email = User.objects.get(pk=user.pk).email
+        assert email == f"new-{user.username}", f"{user.name}: a link sent before the change undid it"
         assert claim(user) is False, f"{user.name}: a link sent before the change verifies the new address"
 
     check_user(f"{first.__name__}-{second.__name__}", run)

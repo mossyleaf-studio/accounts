@@ -286,7 +286,8 @@ entries:
       order: 30
   # The address comes from the token's own plan: the session can replace the plan context.
   # An emailed token is the only kind that is not revoked on use. Authentik keeps one key for all the
-  # admin interface's links, under `<uid>-password-reset`, so none of them proves anything.
+  # admin interface's links, under `<uid>-password-reset`, so none of them proves anything. A link also carries the user as it was when sent, which user-write
+  # would save back, old address included: reload it.
   - model: authentik_policies_expression.expressionpolicy
     id: record-verified-email
     identifiers:
@@ -296,6 +297,8 @@ entries:
         try:
             plan = request.context["flow_plan"]
             token = plan.context.get("is_restored")
+            if token:
+                plan.context["pending_user"].refresh_from_db()
             if (
                 token
                 and not token.revoke_on_execution

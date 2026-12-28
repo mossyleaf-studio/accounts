@@ -114,7 +114,7 @@ Removing access to an app = removing the user from its group. **Deactivate** blo
 
 ## Verified emails
 
-Apps get `email_verified: true` once the user followed a `make invite` or "Forgot username or password?" link sent to their current address. A recovery link emailed or copied from the admin interface (an invitation included), an invitation sent before this rule, a password set in the admin interface or a password change while signed in verify nothing, and changing the email goes back to `false` (a change of letter case does not).
+Apps get `email_verified: true` once the user followed a `make invite` or "Forgot username or password?" link sent to their current address. A recovery link emailed or copied from the admin interface (an invitation included), an invitation sent before this rule, a password set in the admin interface or a password change while signed in verify nothing, and changing the email goes back to `false` (a change of letter case does not). Following a link sent before the change does not undo it.
 
 An account verified before this was recorded stays `false`. Either the user uses "Forgot username or password?", or you invite them again (`make invite`), or, if you know the mailbox is theirs, in **Directory › Users** open the user, **Edit**, and add to **Attributes** `email_verified_address: <their current email>`.
 
