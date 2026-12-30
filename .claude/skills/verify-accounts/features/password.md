@@ -9,7 +9,7 @@ One flow, `mossyleaf-recovery` (title "Choose a new password"), serves forgotten
 - `same-answer`: an unknown address gets the same next screen as a known one, so the page does not reveal which accounts exist.
 - `check-inbox`: "Check your Inbox for a verification email." with "Resend Email".
 - `reset-email`: the brand's "Nouveau mot de passe <brand> · Reset your <brand> password" email, link valid 30 minutes.
-- `second-factor`: a user with a two-factor device gives its code before the new password; a user without one never sees this step. Who lost the device too asks an admin, who deletes it.
+- `second-factor`: a user with a two-factor device gives its code before the new password; a user without one never sees this step. Who lost the device too asks an admin, who deletes it (`make check` runs it with a recovery code).
 - `choose-password`: Continue on the confirmation, then "New password" and "Repeat the password".
 - `rules`: at least 12 characters ("Use at least 12 characters."), both fields equal; no other rule.
 - `signed-in`: after the new password the user is signed in on the dashboard.
@@ -42,4 +42,4 @@ Preconditions:
 - The link is single use and bound to the browser session that asked: ask and open it in the same run. Asking twice in one browser session leaves the second ask on "Check your Inbox" (the flow resumes where it was): open a fresh browser state between asks.
 - A reset requested from the sign-in page carries `?next=%2F`; the plain-text link is the same as the button's, and `steps/emails.mjs` fails when they differ.
 - `Failed to authenticate.` after a reset means the old password is still being typed.
-- Not driven: the second factor on recovery (needs an enrolled device), link expiry after 30 minutes, "Resend Email" pressed, change-password from the settings (driven by `dashboard-and-settings.md`).
+- `make check` covers the second factor on recovery with a recovery code (refused without one, accepted with one). Not driven: TOTP and passkeys on recovery, link expiry after 30 minutes, "Resend Email" pressed, change-password from the settings (driven by `dashboard-and-settings.md`).

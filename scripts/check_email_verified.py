@@ -11,6 +11,7 @@ from authentik.brands.models import Brand
 from authentik.core.models import AuthenticatedSession, Group, Token, TokenIntents, User
 from authentik.flows.models import FlowToken
 from authentik.providers.oauth2.models import OAuth2Provider
+from authentik.stages.authenticator_static.models import StaticDevice, StaticToken
 from authentik.stages.email.models import EmailStage
 
 HOST = os.environ["CHECK_HOST"]
@@ -266,6 +267,49 @@ def refuses_invite(user):
     make_invite(user)
 
 
+def second_factor(user):
+    old, new = (f"check-{os.urandom(8).hex()}" for _ in range(2))
+    user.set_password(old)
+    user.save()
+    device = StaticDevice.objects.create(user=user, name="check")
+    code = os.urandom(6).hex()
+    StaticToken.objects.create(device=device, token=code)
+    client = Client()
+    url = f"{EXECUTOR}?query={quote('flow_token=' + forgot_password(user))}"
+    mfa = "ak-stage-authenticator-validate"
+    form = {"component": "ak-stage-prompt", "password": new, "password_repeat": new}
+
+    challenge = step(client, url)
+    assert challenge.get("component") == "ak-stage-consent", f"second factor: stopped on {challenge}"
+    challenge = step(client, url, {"component": "ak-stage-consent", "token": challenge["token"]})
+    classes = [device["device_class"] for device in challenge.get("device_challenges", [])]
+    assert challenge.get("component") == mfa and classes == ["static"], f"the second factor was not asked: {challenge}"
+
+    def refused(case, data):
+        challenge = step(client, url, data)
+        assert challenge.get("component") == mfa, f"{case}: the second factor was not asked again: {challenge}"
+        found = User.objects.get(pk=user.pk)
+        assert found.check_password(old) and not found.check_password(new), f"{case}: the password changed"
+        assert claim(user) is False, f"{case}: verified without the second factor"
+        assert not signed_in(user), f"{case}: a session opened without the second factor"
+
+    refused("no code", {"component": mfa})
+    refused("blank code", {"component": mfa, "code": ""})
+    refused("wrong code", {"component": mfa, "code": f"wrong-{code}"[:16]})
+    refused("password before the second factor", form)
+    # A wrong code delays the next attempt, even a right one.
+    StaticDevice.objects.get(pk=device.pk).throttle_reset()
+
+    challenge = step(client, url, {"component": mfa, "code": code})
+    assert challenge.get("component") == "ak-stage-prompt", f"recovery code: stopped on {challenge}"
+    challenge = step(client, url, form)
+    assert challenge.get("component") == "xak-flow-redirect", f"recovery code: stopped on {challenge}"
+    found = User.objects.get(pk=user.pk)
+    assert found.check_password(new) and not found.check_password(old), "recovery code: the new password is not stored"
+    assert claim(user) is True, "recovery code: not verified"
+    assert signed_in(user), "recovery code: not signed in"
+
+
 mossyleaf_host = HOST
 for context in CONTEXTS:
     HOST = Brand.objects.get(attributes__context=context).domain
@@ -283,4 +327,5 @@ proves(forgot_password, "forgot")
 proves_nothing(admin_copy, "copied")
 proves_nothing(copied_then_emailed, "copied-emailed")
 check_user("reinvited", reinvited)
+check_user("second-factor", second_factor)
 print("EMAIL_VERIFIED OK")
