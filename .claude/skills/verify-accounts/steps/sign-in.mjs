@@ -11,6 +11,8 @@ export default async ({ page, context, shot, url, signIn, acceptInvitation, sign
     for (const [brand, title] of BRANDS) {
         await page.goto(url(brand, '/if/flow/mossyleaf-authentication/'));
         await page.locator('input[name="uidField"]').waitFor();
+        await page.getByText('Sign in', { exact: true }).first().waitFor();
+        await page.getByText('Email or Username').first().waitFor();
         await page.getByRole('button', { name: 'Log in' }).waitFor();
         await page.getByRole('link', { name: 'Forgot username or password?' }).waitFor();
         await page.locator('ak-locale-select select').waitFor({ state: 'attached' });
@@ -28,6 +30,7 @@ export default async ({ page, context, shot, url, signIn, acceptInvitation, sign
     await shot('sign-in-wrong-password');
 
     await page.locator('ak-locale-select select').selectOption({ label: 'français (French)' });
+    if ((await page.locator('ak-locale-select select').evaluate((el) => el.value)) === 'en') throw new Error('language menu did not switch to French');
     await shot('sign-in-in-french');
 
     await page.goto('about:blank');

@@ -1,4 +1,4 @@
-export default async ({ page, shot, url, signIn, acceptInvitation, signOut, userByEmail }) => {
+export default async ({ page, context, shot, url, signIn, acceptInvitation, signOut, userByEmail }) => {
     const email = 'dash@example.com';
     const password = 'dash-pass-1234';
     const changed = 'dash-changed-5678';
@@ -47,4 +47,19 @@ export default async ({ page, shot, url, signIn, acceptInvitation, signOut, user
     if (after.password_change_date <= before.password_change_date) throw new Error('the changed password was not stored');
     console.log(`proof: password_change_date ${before.password_change_date} -> ${after.password_change_date}`);
     console.log(`proof: ${email} refused with the old password, accepted with the changed one`);
+
+    const others = [
+        ['injust', 'dash-injust@example.com', 'Injust', /^Injust$/],
+        ['personal', 'dash-none@example.com', '', /No Application available|Aucune application/i],
+    ];
+    for (const [brand, other, expected, ready] of others) {
+        await page.goto('about:blank');
+        await context.clearCookies();
+        await acceptInvitation(brand, other, password);
+        await page.getByText(ready).first().waitFor();
+        const tiles = [...new Set(await page.getByText(/^(MossyDew|MossyTrunk|Injust)$/).allInnerTexts())].join();
+        if (tiles !== expected) throw new Error(`${other} sees tiles: ${tiles}`);
+        await shot(`dashboard-${brand}`);
+        console.log(`proof: ${other} tiles: ${tiles || 'none'}`);
+    }
 };

@@ -70,10 +70,18 @@ invite() {
   make -s invite "$@" | sed '/^{/d'
 }
 
+refuses_unknown_group() {
+  local out
+  if out="$(invite EMAIL=nobody@example.com GROUPS=no-such-group 2>&1)"; then die "invite accepted an unknown group"; fi
+  [[ $out == *"Unknown group: no-such-group"* ]] || die "invite failed for another reason: $out"
+  echo "proof: invite refuses an unknown group"
+}
+
 run() {
   guard
   [ -f "${1:-}" ] || die "usage: verify run <steps.mjs>"
   mkdir -p "$EVIDENCE"
+  case "$1" in */invitation.mjs) refuses_unknown_group ;; esac
   dc run --rm --no-deps -w /app \
     -e "VERIFY_STEPS=/app/$1" -e "VERIFY_EVIDENCE=/app/$EVIDENCE" -e "VERIFY_TOOLS=/app/$TOOLS" \
     -e VERIFY_EMAIL -e "VERIFY_MAILPIT_PORT=$MAILPIT_PORT" -e "VERIFY_PORT=$AUTHENTIK_PORT" -e "VERIFY_MAILPIT=http://mailpit:8025" \
@@ -88,18 +96,15 @@ seed() {
   invite EMAIL=adm@example.com NAME="Adm Target" GROUPS="mossytrunk" WORKSPACE="Atelier Mousse"
   invite EMAIL=pass@example.com NAME="Pass Word" GROUPS="mossydew"
   invite EMAIL=apps@example.com NAME="Apps Access" GROUPS="mossydew"
+  invite EMAIL=signout@example.com NAME="Sign Out" GROUPS="mossydew mossytrunk mossyleaf-studio" WORKSPACE="Atelier Mousse"
+  invite EMAIL=signout-injust@example.com NAME="Sign Out Injust" CONTEXT=injust
+  invite EMAIL=inge@example.com NAME="Inge Lehmann" CONTEXT=injust
+  invite EMAIL=pam@example.com NAME="Pam Beesly" CONTEXT=personal
+  invite EMAIL=dash-injust@example.com NAME="Dash Injust" CONTEXT=injust
+  invite EMAIL=dash-none@example.com NAME="Dash None" CONTEXT=personal
   invite EMAIL=mail-a@example.com NAME="Mail A"
   invite EMAIL=mail-b@example.com NAME="Mail B" CONTEXT=injust
   invite EMAIL=mail-c@example.com NAME="Mail C" CONTEXT=personal
-}
-
-tour() {
-  guard
-  invite EMAIL=grace@example.com NAME="Grace Hopper" GROUPS="mossydew mossytrunk" WORKSPACE="Atelier Mousse"
-  invite EMAIL=inge@example.com NAME="Inge Lehmann" CONTEXT=injust
-  invite EMAIL=pam@example.com NAME="Pam Beesly" CONTEXT=personal
-  if invite EMAIL=nobody@example.com GROUPS=no-such-group >/dev/null 2>&1; then die "invite accepted an unknown group"; else echo "invite refuses an unknown group"; fi
-  run .claude/skills/verify-accounts/steps/tour.mjs
 }
 
 mail() {
@@ -123,8 +128,7 @@ case "${1:-}" in
   mail) guard; mail ;;
   apply) guard; make -s apply ;;
   seed) seed ;;
-  tour) tour ;;
   run) shift; run "$@" ;;
   down) down ;;
-  *) die "usage: verify up | doctor | check | invite EMAIL=.. NAME=.. [CONTEXT=..] [GROUPS=..] | mail | apply | seed | tour | run <steps.mjs> | down" ;;
+  *) die "usage: verify up | doctor | check | invite EMAIL=.. NAME=.. [CONTEXT=..] [GROUPS=..] | mail | apply | seed | run <steps.mjs> | down" ;;
 esac

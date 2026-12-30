@@ -10,7 +10,7 @@ fs.mkdirSync(runDir, { recursive: true });
 
 const origins = { mossyleaf: `http://localhost:${port}`, injust: `http://injust.localhost:${port}`, personal: `http://personal.localhost:${port}` };
 const browser = await chromium.launch({
-    args: [`--host-resolver-rules=MAP localhost:8080 ~NOTFOUND, MAP localhost:8090 ~NOTFOUND, MAP localhost:8098 ~NOTFOUND, MAP localhost host.docker.internal, MAP *.localhost host.docker.internal, EXCLUDE host.docker.internal`],
+    args: [`--host-resolver-rules=MAP localhost:8080 ~NOTFOUND, MAP localhost:8090 ~NOTFOUND, MAP localhost:8094 ~NOTFOUND, MAP localhost:8098 ~NOTFOUND, MAP localhost host.docker.internal, MAP *.localhost host.docker.internal, EXCLUDE host.docker.internal`],
 });
 const context = await browser.newContext({ locale: 'en-GB', viewport: { width: 1280, height: 800 } });
 const page = await context.newPage();
@@ -19,7 +19,7 @@ page.on('pageerror', (e) => log.push(`page error: ${e.message}`));
 page.on('response', (r) => r.status() >= 500 && log.push(`${r.status()} ${r.request().method()} ${r.url()}`));
 
 const appRedirects = [];
-page.on('requestfailed', (r) => /^http:\/\/localhost:(8080|8090|8098)\//.test(r.url()) && appRedirects.push(r.url()));
+page.on('requestfailed', (r) => /^http:\/\/localhost:(8080|8090|8094|8098)\//.test(r.url()) && appRedirects.push(r.url()));
 
 let count = 0;
 const shot = async (name) => {

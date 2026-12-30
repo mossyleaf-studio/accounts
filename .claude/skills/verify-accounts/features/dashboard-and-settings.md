@@ -32,18 +32,19 @@ What a signed-in person sees: the apps their groups open, and their own account 
 
 Preconditions:
 
-- Stack healthy (`verify doctor` ok), `verify seed` run on this fresh stack: it invited `dash@example.com` (groups mossydew and mossytrunk, workspace "Atelier Mousse"). The journey accepts the invitation (password `dash-pass-1234`) and then changes the password to `dash-changed-5678`, so it runs once per stack.
+- Stack healthy (`verify doctor` ok), `verify seed` run on this fresh stack: it invited `dash@example.com` (groups mossydew and mossytrunk, workspace "Atelier Mousse"), `dash-injust@example.com` (Injust brand) and `dash-none@example.com` (no group, duprat.cloud). The journey accepts the invitation (password `dash-pass-1234`) and then changes the password to `dash-changed-5678`, so it runs once per stack.
 
 - **Open the dashboard.** `await acceptInvitation('mossyleaf', 'dash@example.com', 'dash-pass-1234')`. The tiles MossyDew and MossyTrunk show; "Injust" is absent. `await page.getByRole('link', { name: /MossyTrunk/ }).first().getAttribute('href')` starts with `https://mossytrunk.mossyleaf.studio` (never click it).
 - **Search.** `await page.getByPlaceholder(/Search for an application|Rechercher une application/).fill('Trunk')`. The MossyDew tile disappears.
 - **Settings tabs.** `await page.goto(url('mossyleaf', '/if/user/#/settings'))`, click each of "Détails de l'utilisateur", "Sessions", "Approbation", "Identifiants", "Services connectés" and `shot` once the network is idle.
 - **Change password.** On the details tab, `await page.getByRole('link', { name: /Changer le mot de passe|Change password/ }).click()`, fill `input[name="password"]` and `input[name="password_repeat"]` with `dash-changed-5678`, Continue. Back on `/if/user/`.
 - **Old and new.** `await signOut()`; the old password shows "Failed to authenticate."; the changed one reaches the dashboard.
+- **Other brands.** `dash-injust@example.com` sees only the Injust tile; `dash-none@example.com` sees the empty state and no tile. Shots `dashboard-injust`, `dashboard-personal`.
 - **Proof.** `verify run .claude/skills/verify-accounts/steps/dashboard-and-settings.mjs` saves shots `dashboard`, `dashboard-search`, `settings-details`, `settings-sessions`, `settings-consent`, `settings-credentials`, `settings-services`, `change-password`, `old-password-refused`, `signed-in-with-changed-password`. The state read: `userByEmail('dash@example.com').password_change_date` moved, printed as `proof: password_change_date <t1> -> <t2>`; `proof: tiles MossyDew and MossyTrunk, MossyTrunk leads to https://mossytrunk.mossyleaf.studio/`.
 
 ## Gotchas
 
 - The dashboard needs a second or two to draw: wait for a tile name before the screenshot.
 - Tile launch URLs are production hosts: assert the `href`, never click.
-- The "Admin interface" link is shown in `admin.md`; the Injust and duprat.cloud dashboards are walked by `verify tour`.
+- The "Admin interface" link is shown in `admin.md`.
 - Not driven: saving User details (name, email, Locale), deleting a session, enrolling a device, creating a token or app password, the list view toggle's result, the tile menu, "Create a new application".
