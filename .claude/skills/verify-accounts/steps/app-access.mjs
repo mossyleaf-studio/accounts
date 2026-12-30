@@ -14,7 +14,9 @@ export default async ({ page, context, shot, url, signIn, acceptInvitation, appR
         const before = appRedirects.length;
         await page.goto(target).catch(() => {});
         if (appRedirects.length === before) await page.waitForEvent('requestfailed', { predicate: () => appRedirects.length > before, timeout: 30000 }).catch(() => {});
-        return appRedirects.length > before ? appRedirects.at(-1) : null;
+        if (appRedirects.length === before) return null;
+        await page.waitForURL(/^chrome-error:/, { timeout: 5000 }).catch(() => {});
+        return appRedirects.at(-1);
     };
 
     const exchange = (client, code, to) => page.evaluate(async ({ client, code, to }) => {
