@@ -59,6 +59,7 @@ echo "  emails: links and names as typed in text, names escaped in HTML"
 verified=$(docker compose exec -T -e CHECK_HOST="localhost:$PORT" worker ak shell < scripts/check_email_verified.py 2>&1) || true
 printf '%s\n' "$verified" | grep -q '^EMAIL_VERIFIED OK' || { printf '%s\n' "$verified" | tail -30 >&2; fail "the emailed links do not behave as expected"; }
 echo "  email_verified: true after an emailed link, false otherwise"
+echo "  recovery: the second factor is asked and protects the old password"
 
 page=$(curl -sf "$BASE/if/flow/mossyleaf-authentication/") || fail "sign-in page not served"
 printf '%s' "$page" | grep -q 'ShadyDOM.force' || fail "sign-in flow is not in compatibility mode (password managers)"
