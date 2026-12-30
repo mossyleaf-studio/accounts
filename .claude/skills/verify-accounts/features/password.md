@@ -40,6 +40,6 @@ Preconditions:
 ## Gotchas
 
 - The link is single use and bound to the browser session that asked: ask and open it in the same run. Asking twice in one browser session leaves the second ask on "Check your Inbox" (the flow resumes where it was): open a fresh browser state between asks.
-- A reset requested from the sign-in page carries `?next=%2F`, and the plain-text part of that email writes the link with `&amp;` (the HTML button is correct). `mailLink` returns the button's link, which is what a person clicks.
+- A reset requested from the sign-in page carries `?next=%2F`; the plain-text link is the same as the button's, and `steps/emails.mjs` fails when they differ.
 - `Failed to authenticate.` after a reset means the old password is still being typed.
 - Not driven: the second factor on recovery (needs an enrolled device), link expiry after 30 minutes, "Resend Email" pressed, change-password from the settings (driven by `dashboard-and-settings.md`).

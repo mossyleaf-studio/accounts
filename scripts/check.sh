@@ -52,6 +52,10 @@ print('RECOVERY', stages.index('mossyleaf-mfa') < stages.index('mossyleaf-passwo
 " 2>/dev/null | grep -q '^RECOVERY True' || fail "recovery does not ask for the second factor before the new password"
 echo "  recovery: second factor before the new password"
 
+text=$(docker compose exec -T worker ak shell < scripts/check_email_text.py 2>&1) || true
+printf '%s\n' "$text" | grep -q '^EMAIL_TEXT OK' || { printf '%s\n' "$text" | tail -30 >&2; fail "the email templates do not render as expected"; }
+echo "  emails: links and names as typed in text, names escaped in HTML"
+
 verified=$(docker compose exec -T -e CHECK_HOST="localhost:$PORT" worker ak shell < scripts/check_email_verified.py 2>&1) || true
 printf '%s\n' "$verified" | grep -q '^EMAIL_VERIFIED OK' || { printf '%s\n' "$verified" | tail -30 >&2; fail "the emailed links do not behave as expected"; }
 echo "  email_verified: true after an emailed link, false otherwise"

@@ -1,4 +1,4 @@
-{% load i18n %}{% get_current_language as language %}{% if language|slice:':2' == 'fr' %}Bienvenue, {{ user.name }}
+{% load i18n %}{% autoescape off %}{% get_current_language as language %}{% if language|slice:':2' == 'fr' %}Bienvenue, {{ user.name }}
 
 Un compte duprat.cloud vient d'être créé pour vous. Il vous connecte aux applications duprat.cloud. Choisissez votre mot de passe pour l'activer :
 
@@ -12,4 +12,4 @@ A duprat.cloud account has just been created for you. It signs you in to the dup
 {{ url }}
 
 This link is valid for {{ expires|timeuntil }}. Not expecting this email? Just ignore it.
-{% endif %}
+{% endif %}{% endautoescape %}
